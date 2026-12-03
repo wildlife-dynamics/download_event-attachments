@@ -1,14 +1,14 @@
-name: Event Photographic Records
+name: Event Attachments
 author:
   name: ""
   organization: Wildlife Dynamics
   email: ""
 description: >
-  Photographic records annex — downloads the photos attached to EarthRanger
-  events for a chosen period (optionally filtered by event type and state)
-  and presents one row per photo: event ID, date and time, classification,
-  coordinates and the image. Produces an interactive dashboard and a Word
-  (.docx) annex, ready to attach to partner reports.
+  Downloads the files attached to EarthRanger events over a chosen period
+  (photos, documents, audio and video), sorts them into shareable folders and
+  a zip, and shows them on a dashboard with one card per event. Events can be
+  split by groupers and linked to patrols, and an optional Word Photographic
+  Annex presents each event's photos as numbered figures.
 theory: ""
 output_comment: ""
 citation: ""
