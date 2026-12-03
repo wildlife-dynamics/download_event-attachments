@@ -25,8 +25,8 @@
       "properties": {
         "data_source": {
           "$ref": "#/$defs/EarthRangerConnection",
-          "title": "",
-          "description": "Select one of your configured data sources."
+          "description": "Select one of your configured data sources.",
+          "title": ""
         }
       },
       "required": [
@@ -39,23 +39,19 @@
       "additionalProperties": false,
       "properties": {
         "since": {
+          "description": "The start time",
           "format": "date-time",
           "title": "Since",
-          "type": "string",
-          "description": "The start time"
+          "type": "string"
         },
         "until": {
+          "description": "The end time",
           "format": "date-time",
           "title": "Until",
-          "type": "string",
-          "description": "The end time"
+          "type": "string"
         },
         "timezone": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/TimezoneInfo"
-            }
-          ],
+          "$ref": "#/$defs/TimezoneInfo",
           "default": null,
           "title": "Timezone"
         }
@@ -73,6 +69,7 @@
       "properties": {
         "groupers": {
           "default": null,
+          "description": "            Specify how the data should be grouped to create the views for your dashboard.\n            This field is optional; if left blank, all the data will appear in a single view.\n            ",
           "items": {
             "anyOf": [
               {
@@ -88,27 +85,34 @@
             "title": "Group by"
           },
           "title": " ",
-          "type": "array",
-          "description": "            Specify how the data should be grouped to create the views for your dashboard.\n            This field is optional; if left blank, all the data will appear in a single view.\n            "
+          "type": "array"
         }
       },
       "type": "object",
       "required": [],
       "title": "Group by"
     },
-    "events": {
+    "event_filters": {
       "additionalProperties": false,
       "properties": {
         "event_types": {
+          "description": "Specify the event type(s) to analyze (optional). Leave this section empty to analyze all event types.",
           "items": {
             "type": "string"
           },
           "title": "Event Types",
-          "type": "array",
-          "description": "Specify the event type(s) to analyze (optional). Leave this section empty to analyze all event types."
+          "type": "array"
+        },
+        "link_to_patrol": {
+          "default": false,
+          "description": "Group events by patrol and leg.",
+          "title": "Link To Patrol",
+          "type": "boolean"
         },
         "event_states": {
           "default": null,
+          "description": "Choose to analyze events with a certain state. If left empty, events of all states will be analyzed",
+          "ecoscope:advanced": true,
           "items": {
             "type": "string",
             "oneOf": [
@@ -132,9 +136,7 @@
           },
           "title": "Event State",
           "type": "array",
-          "description": "Choose to analyze events with a certain state. If left empty, events of all states will be analyzed",
-          "uniqueItems": true,
-          "ecoscope:advanced": true
+          "uniqueItems": true
         }
       },
       "required": [
@@ -143,14 +145,42 @@
       "type": "object",
       "title": ""
     },
-    "download_photos": {
+    "attachment_options": {
       "additionalProperties": false,
       "properties": {
+        "file_types": {
+          "default": [
+            "image"
+          ],
+          "description": "Kinds of attachment to download; empty downloads all.",
+          "items": {
+            "oneOf": [
+              {
+                "const": "image",
+                "title": "image"
+              },
+              {
+                "const": "document",
+                "title": "document"
+              },
+              {
+                "const": "audio",
+                "title": "audio"
+              },
+              {
+                "const": "video",
+                "title": "video"
+              }
+            ],
+            "type": "string"
+          },
+          "title": "File Types",
+          "type": "array",
+          "uniqueItems": true
+        },
         "photo_size": {
-          "default": "xlarge",
-          "title": "Photo Size",
-          "type": "string",
-          "description": "Which version of each photo to download: EarthRanger's resized xlarge (1920px) or large (800px) copy, or the untouched original.",
+          "default": "original",
+          "description": "Size of downloaded photos.",
           "oneOf": [
             {
               "const": "original",
@@ -164,163 +194,116 @@
               "const": "large",
               "title": "large"
             }
-          ]
+          ],
+          "title": "Photo Size",
+          "type": "string"
         },
-        "max_workers": {
-          "default": 8,
-          "maximum": 16,
-          "minimum": 1,
-          "title": "Max Workers",
-          "type": "integer",
-          "description": "Number of attachments downloaded in parallel.",
-          "ecoscope:advanced": true
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": ""
-    },
-    "thumbnail_size": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "",
+        "zip_folders": {
+          "default": true,
+          "description": "Add one zip of all attachment folders to the Files tab.",
+          "title": "Zip Folders",
+          "type": "boolean"
+        },
+        "thumbnail_size": {
+          "default": 800,
+          "description": "Dashboard photo preview size, in pixels.",
+          "maximum": 1600,
+          "minimum": 200,
+          "title": "Thumbnail Size",
           "type": "integer"
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": ""
-    },
-    "report_language": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "",
+        },
+        "language": {
+          "default": "en",
+          "description": "Language of the dashboard, event.txt files and Word document.",
+          "oneOf": [
+            {
+              "const": "en",
+              "title": "en"
+            },
+            {
+              "const": "pt",
+              "title": "pt"
+            },
+            {
+              "const": "es",
+              "title": "es"
+            }
+          ],
+          "title": "Language",
           "type": "string"
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": ""
-    },
-    "report_title": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "default": "",
-          "title": "",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": ""
-    },
-    "organization": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "default": "",
-          "title": "",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": ""
-    },
-    "report_subtitle": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "default": "",
-          "title": "",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": ""
-    },
-    "intro_text": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "default": "",
-          "title": "",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": ""
-    },
-    "logo_path": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "default": "",
-          "title": "",
-          "type": "string"
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": ""
-    },
-    "oldest_first": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "",
+        },
+        "oldest_first": {
+          "default": true,
+          "description": "Record 01 is the earliest event.",
+          "title": "Oldest First",
+          "type": "boolean"
+        },
+        "include_details": {
+          "default": true,
+          "description": "Show each event's details.",
+          "title": "Include Details",
           "type": "boolean"
         }
       },
-      "required": [
-        "var"
-      ],
       "type": "object",
+      "required": [],
       "title": ""
     },
-    "include_details": {
+    "report_options": {
       "additionalProperties": false,
       "properties": {
-        "var": {
-          "title": "",
+        "enabled": {
+          "default": false,
+          "description": "Generate a Word (.docx) report.",
+          "title": "Enabled",
           "type": "boolean"
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": ""
-    },
-    "photo_records_report": {
-      "additionalProperties": false,
-      "properties": {
-        "template_path": {
-          "title": "Template Path",
-          "type": "string",
-          "description": "Path or URL to the photo_records_annex_template.docx."
+        },
+        "title": {
+          "default": "",
+          "description": "Report title; blank uses the language default.",
+          "title": "Title",
+          "type": "string"
+        },
+        "organization": {
+          "default": "",
+          "description": "Organisation on the cover and page header.",
+          "title": "Organization",
+          "type": "string"
+        },
+        "subtitle": {
+          "default": "",
+          "description": "Cover subtitle; blank shows group and period.",
+          "title": "Subtitle",
+          "type": "string"
+        },
+        "intro_text": {
+          "default": "",
+          "description": "Cover introduction; blank uses the default.",
+          "title": "Intro Text",
+          "type": "string"
+        },
+        "logo_path": {
+          "default": "",
+          "description": "Path or URL of a cover logo.",
+          "title": "Logo Path",
+          "type": "string"
         },
         "filename": {
           "default": "photo_records_annex",
+          "description": "Report file name, without extension.",
           "title": "Filename",
-          "type": "string",
-          "description": "Output file name, without extension."
+          "type": "string"
+        },
+        "template_path": {
+          "default": "",
+          "description": "Path or URL of the .docx template.",
+          "title": "Template Path",
+          "type": "string"
         }
       },
-      "required": [
-        "template_path"
-      ],
       "type": "object",
-      "title": ""
+      "required": [],
+      "title": "Photographic Annex"
     }
   },
   "$defs": {
@@ -453,22 +436,34 @@
         "timezone"
       ]
     },
-    "events": {
+    "event_filters": {
       "ui:order": [
         "event_types",
+        "link_to_patrol",
         "event_states"
       ]
     },
-    "download_photos": {
+    "attachment_options": {
       "ui:order": [
+        "file_types",
         "photo_size",
-        "max_workers"
+        "zip_folders",
+        "thumbnail_size",
+        "language",
+        "oldest_first",
+        "include_details"
       ]
     },
-    "photo_records_report": {
+    "report_options": {
       "ui:order": [
-        "template_path",
-        "filename"
+        "enabled",
+        "title",
+        "organization",
+        "subtitle",
+        "intro_text",
+        "logo_path",
+        "filename",
+        "template_path"
       ]
     },
     "ui:order": [
@@ -476,18 +471,9 @@
       "er_client",
       "time_range",
       "groupers",
-      "events",
-      "download_photos",
-      "thumbnail_size",
-      "report_language",
-      "report_title",
-      "organization",
-      "report_subtitle",
-      "intro_text",
-      "logo_path",
-      "oldest_first",
-      "include_details",
-      "photo_records_report"
+      "event_filters",
+      "attachment_options",
+      "report_options"
     ]
   },
   "additionalProperties": false

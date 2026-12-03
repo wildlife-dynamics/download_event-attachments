@@ -1,0 +1,617 @@
+{
+  "properties": {
+    "workflow_details": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Workflow Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Workflow Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object",
+      "description": "Add information that will help to differentiate this workflow from another.",
+      "title": "Workflow Details"
+    },
+    "er_client": {
+      "additionalProperties": false,
+      "properties": {
+        "data_source": {
+          "$ref": "#/$defs/EarthRangerConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
+        }
+      },
+      "required": [
+        "data_source"
+      ],
+      "type": "object",
+      "title": "Data Source"
+    },
+    "time_range": {
+      "additionalProperties": false,
+      "properties": {
+        "since": {
+          "description": "The start time",
+          "format": "date-time",
+          "title": "Since",
+          "type": "string"
+        },
+        "until": {
+          "description": "The end time",
+          "format": "date-time",
+          "title": "Until",
+          "type": "string"
+        },
+        "timezone": {
+          "$ref": "#/$defs/TimezoneInfo",
+          "default": null,
+          "title": "Timezone"
+        }
+      },
+      "required": [
+        "since",
+        "until"
+      ],
+      "type": "object",
+      "description": "Choose the period of time to analyze.",
+      "title": "Time Range"
+    },
+    "groupers": {
+      "additionalProperties": false,
+      "properties": {
+        "groupers": {
+          "default": null,
+          "description": "Configure how events are grouped (by category, time or location) and split into dashboard views and attachment folders. Each grouper adds a folder level, in the order listed. Leave empty for one folder per event.",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ValueGrouper"
+              },
+              {
+                "$ref": "#/$defs/TemporalGrouper"
+              },
+              {
+                "$ref": "#/$defs/SpatialGrouper"
+              }
+            ],
+            "title": "Group by"
+          },
+          "title": " ",
+          "type": "array",
+          "ecoscope:transform": [
+            {
+              "transformer": "EarthRangerEnumResolver",
+              "transformer_kws": {
+                "type": "spatial_feature_group",
+                "depends_on": "properties.er_client.properties.data_source.properties.name"
+              }
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [],
+      "title": "Group by"
+    },
+    "Events": {
+      "type": "object",
+      "description": "",
+      "ecoscope:task_group": true,
+      "properties": {
+        "event_filters": {
+          "additionalProperties": false,
+          "properties": {
+            "event_types": {
+              "title": " ",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Select the event types to include. Leave empty to include all event types.",
+              "ecoscope:transform": [
+                {
+                  "transformer": "EarthRangerEnumResolver",
+                  "transformer_kws": {
+                    "type": "event_type",
+                    "depends_on": "properties.er_client.properties.data_source.properties.name"
+                  }
+                }
+              ]
+            },
+            "link_to_patrol": {
+              "default": false,
+              "description": "Group events by patrol and leg. Events not linked to a patrol are listed separately.",
+              "title": "Link to Patrol",
+              "type": "boolean"
+            },
+            "event_states": {
+              "default": null,
+              "description": "Select the event states to include. Leave empty to include all states.",
+              "ecoscope:advanced": true,
+              "items": {
+                "type": "string",
+                "oneOf": [
+                  {
+                    "const": "new",
+                    "title": "New"
+                  },
+                  {
+                    "const": "active",
+                    "title": "Active"
+                  },
+                  {
+                    "const": "resolved",
+                    "title": "Resolved"
+                  },
+                  {
+                    "const": "review",
+                    "title": "Review"
+                  }
+                ]
+              },
+              "title": "Event States",
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "event_types"
+          ],
+          "type": "object",
+          "title": ""
+        }
+      }
+    },
+    "Attachments": {
+      "type": "object",
+      "description": "",
+      "ecoscope:task_group": true,
+      "properties": {
+        "attachment_options": {
+          "additionalProperties": false,
+          "properties": {
+            "file_types": {
+              "default": [
+                "image"
+              ],
+              "description": "Select the attachment types to download. Leave empty to download all attachments.",
+              "items": {
+                "oneOf": [
+                  {
+                    "const": "image",
+                    "title": "Photos"
+                  },
+                  {
+                    "const": "document",
+                    "title": "Documents"
+                  },
+                  {
+                    "const": "audio",
+                    "title": "Audio"
+                  },
+                  {
+                    "const": "video",
+                    "title": "Video"
+                  }
+                ],
+                "type": "string"
+              },
+              "title": " ",
+              "type": "array",
+              "uniqueItems": true
+            },
+            "photo_size": {
+              "default": "original",
+              "description": "",
+              "oneOf": [
+                {
+                  "const": "original",
+                  "title": "Original"
+                },
+                {
+                  "const": "xlarge",
+                  "title": "Extra Large"
+                },
+                {
+                  "const": "large",
+                  "title": "Large"
+                }
+              ],
+              "title": "Photo Size",
+              "type": "string",
+              "ecoscope:advanced": true
+            },
+            "zip_folders": {
+              "default": true,
+              "description": "",
+              "title": "Create Zip File",
+              "type": "boolean",
+              "ecoscope:advanced": true
+            },
+            "thumbnail_size": {
+              "default": 800,
+              "description": "Width of the photos shown in the dashboard records, in pixels. Larger values look sharper but make the dashboard slower to load.",
+              "maximum": 1600,
+              "minimum": 200,
+              "title": "Dashboard Photo Size",
+              "type": "integer",
+              "ecoscope:advanced": true
+            },
+            "language": {
+              "default": "en",
+              "description": "Language used in the dashboard, the attachment folders and the Word document.",
+              "oneOf": [
+                {
+                  "const": "en",
+                  "title": "English"
+                },
+                {
+                  "const": "pt",
+                  "title": "Português"
+                },
+                {
+                  "const": "es",
+                  "title": "Español"
+                }
+              ],
+              "title": "Language",
+              "type": "string"
+            },
+            "oldest_first": {
+              "default": true,
+              "description": "Order of records by event date and time. Ascending lists the oldest event first.",
+              "title": "Sort Order",
+              "type": "boolean",
+              "ecoscope:advanced": true,
+              "oneOf": [
+                {
+                  "const": true,
+                  "title": "Ascending"
+                },
+                {
+                  "const": false,
+                  "title": "Descending"
+                }
+              ]
+            },
+            "include_details": {
+              "default": true,
+              "description": "",
+              "title": "Include Event Details",
+              "type": "boolean",
+              "ecoscope:advanced": true
+            }
+          },
+          "type": "object",
+          "required": [],
+          "title": ""
+        }
+      }
+    }
+  },
+  "$defs": {
+    "EarthRangerConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EarthRangerConnection",
+      "type": "object"
+    },
+    "TimezoneInfo": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "tzCode": {
+          "title": "Tzcode",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "utc": {
+          "title": "Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "tzCode",
+        "name",
+        "utc"
+      ],
+      "title": "TimezoneInfo",
+      "type": "object"
+    },
+    "SpatialGrouper": {
+      "properties": {
+        "spatial_index_name": {
+          "title": "Spatial Regions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spatial_index_name"
+      ],
+      "title": "Spatial",
+      "type": "object"
+    },
+    "TemporalGrouper": {
+      "properties": {
+        "temporal_index": {
+          "oneOf": [
+            {
+              "const": "%Y",
+              "title": "Year (example: 2024)"
+            },
+            {
+              "const": "%B",
+              "title": "Month (example: September)"
+            },
+            {
+              "const": "%Y-%m",
+              "title": "Year and Month (example: 2023-01)"
+            },
+            {
+              "const": "%j",
+              "title": "Day of the year as a number (example: 365)"
+            },
+            {
+              "const": "%d",
+              "title": "Day of the month as a number (example: 31)"
+            },
+            {
+              "const": "%A",
+              "title": "Day of the week (example: Sunday)"
+            },
+            {
+              "const": "%H",
+              "title": "Hour (24-hour clock) as number (example: 22)"
+            },
+            {
+              "const": "%Y-%m-%d",
+              "title": "Date (example: 2025-01-31)"
+            }
+          ],
+          "title": "Time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "temporal_index"
+      ],
+      "title": "Time",
+      "type": "object"
+    },
+    "ValueGrouper": {
+      "properties": {
+        "index_name": {
+          "title": "Category",
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "event_type",
+              "title": "Event Type"
+            },
+            {
+              "const": "event_category",
+              "title": "Event Category"
+            },
+            {
+              "const": "event_state",
+              "title": "Event State"
+            },
+            {
+              "const": "priority",
+              "title": "Priority"
+            },
+            {
+              "const": "reported_by",
+              "title": "Reported By"
+            }
+          ]
+        }
+      },
+      "required": [
+        "index_name"
+      ],
+      "title": "Category",
+      "type": "object"
+    }
+  },
+  "uiSchema": {
+    "workflow_details": {
+      "ui:order": [
+        "name",
+        "description"
+      ]
+    },
+    "time_range": {
+      "ui:order": [
+        "since",
+        "until",
+        "timezone"
+      ]
+    },
+    "Events": {
+      "event_filters": {
+        "ui:order": [
+          "event_types",
+          "link_to_patrol",
+          "event_states"
+        ]
+      }
+    },
+    "Attachments": {
+      "attachment_options": {
+        "ui:order": [
+          "file_types",
+          "language",
+          "photo_size",
+          "thumbnail_size",
+          "oldest_first",
+          "include_details",
+          "zip_folders"
+        ],
+        "oldest_first": {
+          "ui:widget": "select"
+        }
+      }
+    },
+    "report_options": {
+      "ui:order": [
+        "enabled",
+        "title",
+        "subtitle",
+        "organization",
+        "logo_path",
+        "intro_text",
+        "filename",
+        "template_path"
+      ],
+      "intro_text": {
+        "ui:widget": "textarea",
+        "ui:options": {
+          "rows": 4
+        }
+      }
+    },
+    "ui:order": [
+      "workflow_details",
+      "er_client",
+      "time_range",
+      "groupers",
+      "Events",
+      "Attachments",
+      "report_options"
+    ]
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "Attachments": {
+        "properties": {
+          "attachment_options": {
+            "properties": {
+              "file_types": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 0
+                  },
+                  {
+                    "type": "array",
+                    "contains": {
+                      "const": "image"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "report_options": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Generate Word Document",
+            "default": false
+          },
+          "filename": {
+            "type": "string",
+            "title": "File Name",
+            "description": "Name of the Word document, without the .docx extension.",
+            "default": "photographic_annex",
+            "ecoscope:advanced": true
+          },
+          "template_path": {
+            "type": "string",
+            "title": "Template",
+            "description": "Path or URL of the Word (.docx) template used for the report layout.",
+            "default": "https://raw.githubusercontent.com/wildlife-dynamics/download_event-photos/main/resources/templates/photo_records_annex_template.docx",
+            "ecoscope:advanced": true
+          }
+        },
+        "type": "object",
+        "required": [],
+        "title": "Photographic Annex",
+        "description": "Create a Word document with each event's photos. One document is created for each dashboard view.",
+        "dependencies": {
+          "enabled": {
+            "oneOf": [
+              {
+                "properties": {
+                  "enabled": {
+                    "const": false
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "enabled": {
+                    "const": true
+                  },
+                  "title": {
+                    "type": "string",
+                    "title": "Report Title",
+                    "description": "Title shown on the cover page. Leave empty to use the default title for the selected language.",
+                    "default": ""
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "title": "Subtitle",
+                    "description": "Subtitle shown below the title. Leave empty to show the group and reporting period.",
+                    "default": ""
+                  },
+                  "organization": {
+                    "type": "string",
+                    "title": "Organization",
+                    "description": "Organization name shown on the cover page and page header.",
+                    "default": ""
+                  },
+                  "logo_path": {
+                    "type": "string",
+                    "title": "Logo",
+                    "description": "Path or URL of the logo shown on the cover page.",
+                    "default": ""
+                  },
+                  "intro_text": {
+                    "type": "string",
+                    "title": "Introduction",
+                    "description": "Introductory paragraph shown on the cover page. Leave empty to use the default text for the selected language.",
+                    "default": ""
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

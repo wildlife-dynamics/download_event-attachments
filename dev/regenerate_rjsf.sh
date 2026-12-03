@@ -18,14 +18,14 @@
 
 set -e
 
-GENERATED_DIR="ecoscope-workflows-event-photo-records-workflow"
+GENERATED_DIR="ecoscope-workflows-event-attachments-workflow"
 # REGISTRY_ENV: any env with ecoscope-platform + ext-custom installed (default:
 # the compiled workflow env). ext-wd is always read from ../wd-partner-tasks
 # source, so unreleased task changes show up without rebuilding anything.
 REGISTRY_ENV="${REGISTRY_ENV:-${GENERATED_DIR}/.pixi/envs/default}"
 REGISTRY_BIN="${REGISTRY_ENV}/bin/wt-registry"
-EXT_WD_SRC="$(cd .. && pwd)/wd-partner-tasks/src/ecoscope-workflows-ext-wd"
-REGISTRY_JSON="$(mktemp -t wt_registry_event_photo_records).json"
+EXT_WD_SRC="${EXT_WD_SRC:-$(cd .. && pwd)/wd-partner-tasks/src/ecoscope-workflows-ext-wd}"
+REGISTRY_JSON="$(mktemp -t wt_registry_event_attachments).json"
 
 if [ ! -x "$REGISTRY_BIN" ]; then
     echo "Error: $REGISTRY_BIN not found or not executable. Compile the workflow once (make compile), or set REGISTRY_ENV to another env with ecoscope-platform + ext-custom."
@@ -96,7 +96,11 @@ if spec.rjsf_overrides:
 result = params_schema_hierarchical.model_dump(by_alias=True, exclude_none=True)
 
 from pathlib import Path
-out = Path('$GENERATED_DIR') / 'ecoscope_workflows_event_photo_records_workflow' / 'rjsf.json'
+out = Path('$GENERATED_DIR') / 'ecoscope_workflows_event_attachments_workflow' / 'rjsf.json'
+out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(result, indent=2) + '\n')
 print('written:', out)
 "
+
+# shortcut: until wt-compiler emits root rules (see the script)
+python3 dev/add_root_rules.py "${GENERATED_DIR}/ecoscope_workflows_event_attachments_workflow/rjsf.json"

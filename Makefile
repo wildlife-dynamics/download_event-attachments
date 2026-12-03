@@ -8,10 +8,10 @@
 
 -include Makefile.local
 
-WORKFLOW_ID   := event-photo-records
-WORKFLOW_DIR  ?= ecoscope-workflows-event-photo-records-workflow
+WORKFLOW_ID   := event-attachments
+WORKFLOW_DIR  ?= ecoscope-workflows-event-attachments-workflow
 PARAM_FILE    ?= param.yaml
-OUTPUT_DIR    ?= /tmp/event-photo-records/output
+OUTPUT_DIR    ?= /tmp/event-attachments/output
 EXT_LIB_DIR   ?= $(shell dirname $(CURDIR))/wd-partner-tasks
 LOCAL_CHANNEL ?= /tmp/ecoscope-workflows-custom/release/artifacts
 
@@ -74,14 +74,14 @@ build: ## Build ext-wd conda artifact into local channel
 recompile: build ## Build ext, compile spec and update workflow env (faster)
 	@echo ""
 	@echo "$(VIOLET)➜ $(BOLD)Recompiling spec.yaml...$(RESET)"
-	@pixi run recompile-event-photo-records
+	@pixi run recompile-event-attachments
 	@echo ""
 	@echo "$(MINT_GREEN)✔ Recompile complete$(RESET)"
 
 compile: build ## Build ext, compile spec and install workflow env
 	@echo ""
 	@echo "$(VIOLET)➜ $(BOLD)Compiling spec.yaml...$(RESET)"
-	@pixi run compile-event-photo-records
+	@pixi run compile-event-attachments
 	@echo ""
 	@echo "$(MINT_GREEN)✔ Compile complete$(RESET)"
 
@@ -103,7 +103,7 @@ run: setup ## Run the workflow with param.yaml (real data — no mock IO)
 	$(call print_head,🚀,Execution Log,$(PEACH))
 	@cd $(WORKFLOW_DIR) && \
 	ECOSCOPE_WORKFLOWS_RESULTS="file://$(OUTPUT_DIR)" \
-	pixi run ecoscope-workflows-event-photo-records-workflow run \
+	pixi run ecoscope-workflows-event-attachments-workflow run \
 		--config-file ../$(PARAM_FILE) \
 		--execution-mode sequential \
 		--no-mock-io

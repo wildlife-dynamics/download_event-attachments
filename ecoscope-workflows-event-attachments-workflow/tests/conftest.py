@@ -40,13 +40,15 @@ ARTIFACTS = Path(__file__).parent.parent
 SNAPSHOT_DIRNAME = ARTIFACTS.parent / "__results_snapshots__"
 SNAPSHOT_DIFF_OUTPUT_DIRNAME = ARTIFACTS.parent / "__diff_output__"
 TEST_CASES_YAML = ARTIFACTS.parent / "test-cases.yaml"
-MATCHSPEC_OVERRIDE = "ecoscope-workflows-event-photo-records-workflow"
+MATCHSPEC_OVERRIDE = "ecoscope-workflows-event-attachments-workflow"
 RESULTS_ENV_VAR = "ECOSCOPE_WORKFLOWS_RESULTS"
 IO_TASKS_IMPORTABLE_REFERENCES = [
+    "ecoscope.platform.tasks.io.get_spatial_features_group",
     "ecoscope.platform.tasks.io.get_events",
     "ecoscope.platform.tasks.io.get_event_type_display_names_from_events",
     "ecoscope.platform.tasks.io.process_events_details",
-    "ecoscope_workflows_ext_wd.tasks.download_event_photos",
+    "ecoscope_workflows_ext_wd.tasks.download_event_files",
+    "ecoscope_workflows_ext_wd.tasks.get_patrol_links",
 ]
 
 yaml = ruamel.yaml.YAML(typ="safe")

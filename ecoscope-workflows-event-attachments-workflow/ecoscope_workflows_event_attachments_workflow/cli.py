@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 import click
 
-RELEASE_NAME = "ecoscope-workflows-event-photo-records-workflow"
+RELEASE_NAME = "ecoscope-workflows-event-attachments-workflow"
 
 
 @click.group()
