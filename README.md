@@ -1,168 +1,185 @@
 # Event Attachments
 
-A generic EarthRanger workflow that downloads **every file attached to events**: photos, documents, audio and video, every type EarthRanger accepts. It covers a chosen period, sorts the files into **shareable folders** (one per event, nested by the chosen groupers), and shows them on a dashboard with one card per event. An optional **Photographic Annex** (Word `.docx`) presents each event's photos as numbered figures, e.g. for ICMBio's *Anexo – Registro Fotográfico*.
+This Ecoscope workflow downloads the files attached to EarthRanger events over a period you choose: photos, documents, audio and video. It sorts them into folders you can share, shows them on a dashboard with one card per event, and can add a Word **Photographic Annex** that presents each event's photos as numbered figures.
 
-Nothing in it is partner-specific. You choose which events to include (time range, event types, event states) and which kinds of file to download, optionally **group** them into separate views, and optionally **link them to patrols**. Labels come in English, Portuguese or Spanish. Branding is set through parameters: organization, title, logo and intro text.
+It works for any EarthRanger site. You choose which events and which kinds of file, and optionally split them by a grouper or link them to patrols. Labels are in English, Portuguese or Spanish.
 
-## Grouping
+<p align="center">
+  <img src="docs/images/how-it-works.svg" alt="How it works: events and their files in EarthRanger, the choices made in Ecoscope, and the results: a dashboard, folders, a zip and a Word annex" width="100%">
+</p>
 
-**Group by** uses the standard ecoscope groupers:
+---
 
-| Group by | Result |
+## How to run it
+
+Open the workflow in Ecoscope and fill in the config page from top to bottom. Only the first three need filling in; everything else has a default that works on a first run. Options marked *(advanced)* show when **Advanced** is switched on.
+
+1. **Workflow Details:** a name for this run, for example `Iguaçu · May–June 2026`, and an optional description.
+2. **Data Source:** the site's EarthRanger connection.
+3. **Time Range:** the period, **Since** to **Until**, and the **Timezone**. Event times are shown in this timezone.
+4. **Group by** (optional): split the events into dashboard views, folders and Word documents. See [Group by](#group-by).
+5. **Events**
+   - **Event Types:** which event types to include. Empty means all.
+   - **Link to Patrol:** off by default. Groups the events by patrol and leg. See [Link to Patrol](#link-to-patrol).
+   - **Event States** *(advanced)*: New, Active, Resolved or Review. Empty means all.
+6. **Attachments**
+   - **File Types:** Photos, Documents, Audio and/or Video. Photos by default. Empty downloads every file, videos included. See [File types](#file-types).
+   - **Language:** English, Português or Español, for the dashboard, the folder names, the `event.txt` files and the Word document. Names and values that come from EarthRanger stay as they are there.
+   - **Photo Size** *(advanced)*: **Original** (default), **Extra Large** (up to 1920 px) or **Large** (up to 800 px). The smaller sizes download faster, and only jpg, png, gif and tif photos have them; every other file is downloaded as the original.
+   - **Dashboard Photo Size** *(advanced)*: the width of the photos on the dashboard, 200–1600 px, 800 by default. It is also the size of a photo enlarged by clicking it. Larger looks sharper but loads slower.
+   - **Sort Order** *(advanced)*: **Ascending** (default) puts the oldest event first, as Record 01. **Descending** puts the newest first.
+   - **Include Event Details** *(advanced)*: on by default. Lists the filled-in fields of each event's form.
+   - **Create Zip File** *(advanced)*: on by default. Adds `attachments.zip` to the Files tab. Off lists each file in the Files tab instead.
+7. **Photographic Annex:** tick **Generate Word Document** to create the annex. It shows only when File Types is empty or includes Photos. Ticking it opens:
+   - **Report Title:** the cover title. Empty uses the default title for the language.
+   - **Subtitle:** empty shows the group and the period.
+   - **Organization:** shown on the cover and in the page header.
+   - **Logo:** a path or URL to the logo for the cover.
+   - **Introduction:** the cover paragraph. Empty uses the default text for the language.
+   - **File Name** *(advanced)*: `photographic_annex` by default, without `.docx`.
+   - **Template** *(advanced)*: a path or URL to the Word template. The default is this repository's. See [Can the Word document look different?](#can-the-word-document-look-different)
+8. Press **Run**.
+
+### What it reads from EarthRanger
+
+- **Events** in the period, with their type, category, state, priority, reporter, location and details.
+- **The files attached to those events.** Files attached to patrols are not downloaded.
+- **Patrols** of any state that overlap the period, with their legs, leader and type, when **Link to Patrol** is on.
+- **Spatial feature groups**, when grouping by location.
+
+The workflow can only show what was recorded: an event without files has nothing to download, and an event that isn't linked to a patrol goes under "Not linked to patrol".
+
+---
+
+## Group by
+
+Leave **Group by** empty for one dashboard view and one Word document, with one folder per event. Each grouper you add splits the results further and adds a folder level, in the order listed:
+
+| Grouper | One view for each |
 |---|---|
-| Nothing (default) | One view and one report. All records form a single sequence, ordered by event time: oldest first or newest first (**Sort Order**). |
-| **Event Type**, **Event Category**, **Event State**, **Priority** or **Reported By** | One dashboard view per value. Each view has its own stat cards, table and report. |
-| **Location** (a spatial grouper) | One view per zone of the chosen EarthRanger spatial feature group. Events outside every zone are left out. |
-| A **time** grouper (the core options: Year, Month, Year and Month, Day of the week, …) | One view per period, based on event time |
-| A combination, e.g. Event Type + Month | One view per combination, e.g. "Caça · Junho" |
+| **Category**: Event Type, Event Category, Event State, Priority or Reported By | value, e.g. each event type |
+| **Time**: Year, Month, Year and Month, Day of the year, Day of the month, Day of the week, Hour or Date | period, from the event time |
+| **Spatial**: an EarthRanger spatial feature group | zone in the group; events outside every zone are left out |
+| A combination, e.g. Event Type + Month | combination, e.g. "Hunting · June" |
 
-Each view's records restart at Record 01 / Figure 1. A report's cover subtitle carries the group, e.g. "Caça · Junho · 1 de maio de 2026 – 30 de junho de 2026". Month and weekday names follow the chosen language; the platform itself always produces them in English.
+Each view has its own cards, records and Word document, and its numbering starts again at Record 01. A document's cover subtitle names its group, e.g. "Hunting · June · 1 May 2026 – 30 June 2026". Month and weekday names follow the language you chose.
 
-When a grouper is set but the period has no records, there's nothing to split, so the run produces no views and no report. Without a grouper, an empty selection still produces a dashboard and report with a "no records" note.
+When a grouper is set and the period has no events with files, there is nothing to split, so the run has no views and no document. Without a grouper, an empty period still gives a dashboard and a document that say there are no records.
 
-## Folders
+---
 
-The downloaded files are moved into a folder tree that follows Group by, with an `event.txt` (event ID, date and time, classification, coordinates, details, patrol and leg, file list) in each event folder:
+## The dashboard
 
-```
-attachments/
-  <grouper 1 value>/<grouper 2 value>/…/<event serial>/NN_<file name>
-```
+<p align="center">
+  <img src="docs/images/dashboard.svg" alt="The dashboard: a view picker, three numbers, and the attachment records grouped by patrol and leg, each event a card with its details, photos and other files" width="100%">
+</p>
 
-With no grouper there is one folder per event (`attachments/4821/`). Blank values go in a "Not set" folder. With **Link to Patrol**, a last level `Patrol N` (or `Not linked to patrol`) holds the event folders; the leg is written in `event.txt`. **Create Zip File** (on by default) adds `attachments.zip` to the Files tab. With it off, each view's attachment files are listed in the Files tab instead.
-
-## Link to Patrol
-
-Off by default. When on, every event is still included, but the dashboard groups the patrol events by patrol, then by leg, followed by a "Not linked to patrol" section:
-
-- patrol header: `Patrol N` (with its type when all legs share one), leader, start → end, number of legs;
-- a patrol with several legs shows one block per leg with events, in time order (`Leg 2 · Foot · 22:03–22:58 · 1 event · 2 photos`); ER lists legs in creation order, so they are renumbered by start time;
-- record and figure numbers restart at 01 in each block; the dashboard shows the number alone (01), the Word annex "Record 01 – Caça".
-
-Patrols of any state (active ones included) that overlap the time range are fetched. An event listed on two legs is shown under the first. Patrol-level files are not downloaded: they are not linked to events.
-
-The Photographic Annex follows the same order and numbering. Each patrol opens with a band at the top of its first record's page (patrol number, type, leader, date, time, events and photos; a legs line when it has several legs); "Not linked to patrol" opens with a title-only grey band. The cover's last two numbers become Events on patrol and Patrols. The layout lives in the template, added by `scripts/add_patrol_layout.py`.
-
-## Dashboard
-
-| Widget | Shows |
+| On the dashboard | What it shows |
 |---|---|
-| Attachments | Number of downloaded files of every kind |
-| Events with Attachments | Number of events that have at least one file |
-| Attachment Records | One card per event: record number, event type and ID; event ID, date and time, classification (Category › Type), coordinates (decimal and DMS) and optionally the event details; a grid of its photos (click one to enlarge it); and its other attachments as chips coloured by kind. |
-| Photos | Number of photos (figures). Only on the dashboard when Photos are among the attachment types. |
+| Attachments | How many files were downloaded, of every kind |
+| Events with Attachments | How many events have at least one file |
+| Photos | How many photos there are. Shown when File Types is empty or includes Photos |
+| Attachment Records | One card per event: record number, event type and ID, date and time, classification (Category › Type), coordinates in decimal degrees and degrees-minutes-seconds, and the event details. Then its photos (click one to enlarge it) and its other files as chips coloured by kind |
 
-Clicking a document or audio chip downloads the file: it is embedded in the dashboard, up to 5 MB per file and 10 MB per widget, in display order, stopping at the first file that doesn't fit. Videos are never embedded. Other chips explain on click that the file is in the Files tab. Shared dashboards (Ecoscope's guest view) block downloads, so there the chips say to open the dashboard in Ecoscope.
+Clicking a document or audio chip downloads the file. Files are built into the dashboard up to 5 MB each and 10 MB per view, in the order shown; videos never are. A chip for a file that doesn't fit says the file is in the **Files** tab. A shared dashboard (Ecoscope's guest view) blocks downloads, so there the chips say to open the dashboard in Ecoscope.
 
-## Photographic Annex (.docx)
+### Link to Patrol
 
-Optional (**Generate Word Document**). The section shows only when File Types is empty or includes Photos, and the run skips the annex otherwise. The form rule is added to the compiled `rjsf.json` by `dev/add_root_rules.py` after every compile, since wt-compiler can't emit form-root rules yet. Modelled on ICMBio's *Anexo Fotográfico SMART*:
+With **Link to Patrol** on, every event is still included, but the records are grouped:
 
-- **Cover page**: optional logo and organization, title, reporting period, intro paragraph, the generation date, and a strip of totals (events, photographs, events with photos, event types). If nothing matches the filters, it says so.
-- **One record per event**, each on a new page:
-  - heading (`Record 03 – Hunting`);
-  - info table: Event ID, Date and time, Classification, Coordinates, optionally Details;
-  - the photos, two per row, each captioned `Figure N. Photographic record of event …`. Figure numbers run on across the whole annex. An event without photos says so.
+- **By patrol**, with a header for each: `Patrol 155`, its type when all its legs share one, the leader, start → end, and its events and photos.
+- **By leg**, when a patrol has more than one: `Leg 2 · Foot · 22:03–22:58 · 1 event · 2 photos`. Legs are numbered by start time.
+- **Not linked to patrol** last, for events without a patrol.
 
-Photos are rotated using their EXIF orientation and downscaled before embedding, so the file stays a size you can email. The layout lives in `resources/templates/photo_records_annex_template.docx`, a [docxtpl](https://docxtpl.readthedocs.io/) template. The `.docx` is the source of truth: `scripts/build_photo_records_template.py` produced the first version and `scripts/add_patrol_layout.py` added the patrol bands, but the cover was edited by hand after that, so rerunning the scripts gives an older layout. To restyle it, edit the `.docx` in Word and keep the `{{ }}` / `{% %}` tags, or point the **Template** parameter at your own `.docx` that uses the same context keys (built in `generate_photo_records_report` in ext-wd's `_photo_records.py`).
+Record numbers start again at 01 in each patrol (or leg). An event listed on two legs is shown under the first.
 
-Also written to the results folder:
-- `<hash>_<file name>[_<group>].docx`: one annex per view, e.g. `d71d26_photographic_annex.docx` or `1b5bd8_photographic_annex_Caça_Junho.docx`;
-- `attachment_records.csv`: one row per file (`kind` = image / document / audio / video / other; `figure_no` empty for non-figures; patrol and leg columns when linked), covering all views;
-- `attachments/…` and `attachments.zip`: the files, see [Folders](#folders).
+---
 
-### Files tab (ecoscope desktop)
+## The folders
 
-`<hash>` is the first 6 hex characters of `sha256` of the view's key, e.g. `{"event_type": "Caça"}`. With no grouper the key is `{"All": "True"}` → `d71d26`. This is the same convention APN and Eden use, and the desktop app strips the prefix from the displayed name.
+<p align="center">
+  <img src="docs/images/folders.svg" alt="attachments.zip unpacked: a folder per grouper value, then per patrol, then per event, holding the event's files numbered in upload order and an event.txt with its details" width="100%">
+</p>
 
-Since ecoscope-desktop `3bb4587d`, a file appears in a run's **Files** tab only if it is declared in `result.json`; the old file-name-only rule covered just `.csv`/`.parquet` files. So each report is also declared on its own view, and the CSV on every view: `create_files_single_view` → `gather_dashboard(files=...)`.
+Every file lands in one `attachments` folder, built from the outside in:
 
-## Parameters
-
-In form order:
-
-| Section | Parameter | Notes |
+| Level | Comes from | Example |
 |---|---|---|
-| | Data Source | EarthRanger connection |
-| | Time Range | Reporting period. Event times are shown in its timezone. |
-| | Group by | Optional. An event field, a time grouper and/or Location (see [Grouping](#grouping)). Each grouper adds a folder level. |
-| Events | Event Types | EarthRanger event type picker. Leave empty for all types |
-| | Link to Patrol | Off by default. Group events by patrol and leg (see [Link to Patrol](#link-to-patrol)) |
-| | Event States (advanced) | Leave empty for all states |
-| Attachments | File Types | Multi-select list: Photos, Documents, Audio, Video (see [File types](#file-types)). Photos by default. Empty downloads everything, videos included. |
-| | Language | English / Português / Español, for the dashboard, `event.txt` files, translated month and weekday folder names, and the Word document. Names and values from EarthRanger stay as they are in ER. |
-| | Photo Size (advanced) | Original (default), Extra Large (1920 px) or Large (800 px). Only jpg/png/gif/tif have resized copies; every other file is downloaded as the original. |
-| | Dashboard Photo Size (advanced) | Default 800 px, range 200–1600. Also the size of a photo enlarged by clicking it. |
-| | Sort Order (advanced) | Ascending (default): earliest event is Record 01. Descending, as in the ICMBio reference. |
-| | Include Event Details (advanced) | Lists the filled-in event form fields in each record |
-| | Create Zip File (advanced) | On by default: the Files tab lists one `attachments.zip`. Off: it lists each view's attachment files instead. |
-| Photographic Annex | Generate Word Document | Off by default. Reveals Report Title, Subtitle, Organization, Logo and Introduction (blank title and intro use the default text for the chosen language; a blank subtitle shows the group and period). The section shows only when File Types is empty or includes Photos. |
-| | File Name, Template (advanced) | Output file name (`photographic_annex`), and the .docx template (defaults to this repo's) |
+| One per grouper, in the order chosen | **Group by** | `Hunting`, `June`, a zone's name |
+| Patrol | **Link to Patrol** | `Patrol 155` or `Not linked to patrol` |
+| Event | always | `2278`, the event ID |
+| Files | always | `01_IMG_0412.jpg`, `02_report.pdf`, numbered in upload order |
 
-### File types
+Without Group by or Link to Patrol, each event folder sits straight in `attachments/`. Folder names follow the language you chose (`Patrulha 155`, `Junho`), and blank values go in a "Not set" folder. Files are numbered because EarthRanger lets two files on one event share a name; the number keeps both.
 
-The File Types list and the four kinds mirror EarthRanger's own upload allowlist (`das_server/settings.py`, `USERCONTENT_SETTINGS`):
+Each event folder also has an **`event.txt`**: the event ID, date and time, classification, coordinates, patrol and leg, the event details, and its list of files under their original names. It travels with the files, so the folder still makes sense when shared on its own.
+
+With **Create Zip File** on (the default), the whole tree is one `attachments.zip` in the **Files** tab. With it off, each file is listed there separately.
+
+---
+
+## The Photographic Annex
+
+<p align="center">
+  <img src="docs/images/photographic-annex.svg" alt="The Photographic Annex page by page: cover, a patrol band with the first record, the next record, and the records not linked to a patrol" width="100%">
+</p>
+
+Tick **Generate Word Document** for one annex per dashboard view. It is modelled on ICMBio's *Anexo Fotográfico SMART*.
+
+- **Cover.** The logo and organization, title, subtitle, period, introduction, the date it was generated, and four totals: events, photographs, events with photos and event types. With **Link to Patrol**, the last two are events on patrol and patrols. When nothing matched, the cover says so.
+- **One record per event,** each on a new page: a heading such as `Record 03 – Hunting`; a table with the event ID, date and time, classification, coordinates and details; then its photos, two per row, each captioned `Figure 5. Photographic record of event 2278…`. An event without photos says so.
+- **With Link to Patrol,** each patrol opens with a band: patrol number and type, leader, date, time, and its events and photos, plus a line for its legs when it has several. Events not linked to a patrol come last, under a grey band. Records and figures start again at 01 in each patrol.
+
+Photos are turned the right way up and resized before they go in, so the document stays small enough to email. Only photos become figures: an `.svg` or a photo that can't be read is not included.
+
+---
+
+## File types
+
+The four kinds follow EarthRanger's own list of accepted uploads:
 
 | Kind | Extensions |
 |---|---|
-| Images | jpg, jpeg, png, gif, tif, tiff, webp, heic, bmp, svg |
+| Photos | jpg, jpeg, png, gif, tif, tiff, webp, heic, bmp, svg |
 | Documents | pdf, doc, docx, xls, xlsx, csv, ppt, pptx, odt, ods, txt, rtf |
 | Audio | mp3, wav, aac, ogg, flac, m4a, opus |
 | Video | mp4, mov, avi, mkv, wmv, webm, m4v, 3gp |
 
-Files with any other extension (uploaded before ER had an allowlist) are downloaded when File Types is empty. Photos (including iPhone `.heic`, via `pillow-heif`) become figures; `.svg` and unreadable images are listed as other attachments. Videos can be up to 500 MB each, so a run over many videos is large and slow.
+Files with other extensions, uploaded before EarthRanger checked them, are downloaded when File Types is empty. iPhone `.heic` photos become figures like any other. A video can be up to 500 MB, so a run with many videos is large and slow.
 
-## How it works
+### What the run produces
 
-```
-get_events (time range, event types, states, with details)
-  → convert_values_to_timezone → get_event_type_display_names_from_events
-  → add_event_category_display → process_events_details (field titles, choice labels)
-  → add_spatial_index                 zone per event, when grouping by Location
-  → download_event_files             attachments/<event_id>/01_<name>, 02_<name>, …
-get_patrol_links                     each event's patrol and leg (Link to Patrol)
-  → build_photo_records              one row per file, sorted, photos numbered
-  → organize_attachment_folders      folder tree + event.txt → zip_attachment_folders
-  → attachment_records.csv
-  → add_temporal_index → split_groups (groupers; AllGrouper when none)
-  → renumber_photo_records           per view: restart at Record 01 / Figure 1
-      ├─ dataframe_count / nunique → stat widgets          ─┐
-      ├─ format_photo_records_table → persist_text → cards ─┤ merge_widget_views
-      └─ generate_photo_records_report → <hash>_….docx      │
-           → create_files_single_view (per view) ───────────┴→ gather_dashboard(groupers, files)
-```
+All in the **Files** tab:
 
-The new tasks are in [`ecoscope-workflows-ext-wd`](../wd-partner-tasks/src/ecoscope-workflows-ext-wd): `tasks/_photo_records.py`, plus `set_int_var` in `tasks/_vars.py`, since the core platform has only bool, float and string variables.
+- `attachments.zip`: the folders (or each file, with **Create Zip File** off);
+- `attachment_records.csv`: one row per file, with its event, kind (image, document, audio, video or other), figure number, and patrol and leg when linked;
+- the Word annex, one per view, e.g. `photographic_annex.docx` or `photographic_annex_Hunting_June.docx`.
 
-`download_event_files` is used instead of ext-custom's `download_event_attachments` because ER doesn't keep attachment names unique within an event. With the original names, a second `image.jpg` overwrites the first, so one photo is lost and the other appears twice. This happened 6 times in Iguaçu's May–June 2026 data. Prefixing each file with its upload order avoids it.
+---
 
-Downloads run in parallel (8 at a time by default). By default every file, photos included, is downloaded as the untouched original, since the downloaded files are what users keep. For a faster, report-only run, pick EarthRanger's server-side `xlarge` copy (fits within 1920 px) or `large` (800 px); only jpg/png/gif/tif have these. ER re-saves them at JPEG quality 70. The size names come from er-server's `VERSATILEIMAGEFIELD_RENDITION_KEY_SETS`, and they are requested as `.../file/<id>/<size>/<name>`. On Iguaçu's May–June 2026 hunting photos (78 files, measured in one run):
+## Common questions
 
-| Size | Downloaded | Time |
-|---|---|---|
-| `original` | 121.9 MB | 136 s |
-| `xlarge` | 44.2 MB | 84 s |
-| `large` | 10.1 MB | 25 s |
+**The Photographic Annex section is missing.**
+File Types doesn't include Photos. Add Photos, or leave File Types empty.
 
-The report scales photos to 1024 px, so `xlarge` looks the same as `original` in the report. ER applies EXIF rotation when it resizes, and all 11 rotated phone photos in that set came out the right way up; the report rotates originals itself.
+**The dashboard has no views and there is no Word document.**
+A grouper is set and no event in the period has files that match. Widen the time range, check Event Types and File Types, or remove the grouper.
 
-An empty selection (no events, or no attachments) is a normal outcome. Without a grouper, the table and report still render, with a "no records" note.
+**An event has files in EarthRanger but isn't on the dashboard.**
+Its files are of a kind not ticked in File Types, or it falls outside every zone of the spatial grouper.
 
-## Verified against ICMBio
+**A chip says the file is in the Files tab.**
+The file is a video, or too large to build into the dashboard. Download it from the Files tab, or from `attachments.zip`.
 
-`param.yaml` reproduces the period of ICMBio's hand-made *Anexo Fotográfico SMART*: `parnaiguacu`, Caça (`caceria`), May–June 2026, Portuguese, newest first. The workflow finds 45 events with 84 photos (December 2026; the count grows as events are added in EarthRanger). The reference, which was curated by hand, has 34 records and 43 photos. Event times and coordinates match the reference: for example, its *Registro 02* (`24/06/2026 13:57`, `25°29'57.46"S / 54°09'07.64"W`) is ER event 2432. The reference's classification has a third level taken from SMART (e.g. "Petrechos, armadilhas e estruturas"). ER doesn't have that level, so the closest equivalent here is the event form fields shown under Details (e.g. "Estruturas observadas: Saleiro").
+**A folder or view is named with a long code like `32ec81e9-…`.**
+The zone has no name in EarthRanger, so its ID is used instead. Give the zone a name in EarthRanger and run again.
 
-## Local development
+**The run is slow.**
+Originals are downloaded by default. Choose **Large** or **Extra Large** under Photo Size for a faster run; the Word document looks the same with Extra Large. Leave Video out of File Types unless you need it.
 
-```bash
-make compile      # build ext-wd into the local channel, compile spec.yaml, install the env
-make recompile    # same, updating an existing env
-make run          # run with param.yaml against real data (results in OUTPUT_DIR)
-make open         # open the HTML outputs
-```
+**Can the Word document look different?** <a id="can-the-word-document-look-different"></a>
+Yes. The layout is a Word file, [`photo_records_annex_template.docx`](resources/templates/photo_records_annex_template.docx). Edit it in Word, keep the `{{ }}` and `{% %}` tags, and point **Template** at your copy, or ask the Ecoscope team for changes.
 
-Override `PARAM_FILE`, `OUTPUT_DIR`, etc. in `Makefile.local`.
+---
 
-### Releasing
-
-`spec.yaml` pins `ecoscope-workflows-ext-wd` `0.0.22` from `https://repo.prefix.dev/ecoscope-workflows-custom/`. To test unreleased ext-wd changes, point that requirement at the local build channel `file:///tmp/ecoscope-workflows-custom/release/artifacts/` and use `make recompile`; that target builds ext-wd from `../wd-partner-tasks` first. Then tag a new `wd-v*`, switch back to the published channel at that version, and recompile.
+<sub>For developers: how it works inside, compiling, testing and releasing are covered in [DEVELOPMENT.md](DEVELOPMENT.md).</sub>
