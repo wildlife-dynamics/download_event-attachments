@@ -113,9 +113,6 @@ from ecoscope.platform.tasks.skip import never as never
 from ecoscope.platform.tasks.transformation import (
     add_temporal_index as add_temporal_index,
 )
-from ecoscope_workflows_ext_custom.tasks.io import (
-    remove_file_scheme as remove_file_scheme,
-)
 from ecoscope_workflows_ext_wd.tasks import build_photo_records as build_photo_records
 from ecoscope_workflows_ext_wd.tasks import (
     format_photo_records_table as format_photo_records_table,
@@ -722,26 +719,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    norm_output_dir = (
-        task(remove_file_scheme)
-        .validate()
-        .set_task_instance_id("norm_output_dir")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            **(params.get("norm_output_dir") or {}),
-        )
-        .call()
-    )
-
     photo_records = (
         task(build_photo_records)
         .validate()
@@ -757,7 +734,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             events=events_located,
             attachment_paths=download_files,
-            output_dir=norm_output_dir,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             sort_ascending=oldest_first,
             language=language,
             patrol_links=patrol_links,
@@ -780,7 +757,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             records=photo_records,
-            output_dir=norm_output_dir,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             groupers=resolved_groupers,
             language=language,
             attachments_subdir="attachments",
@@ -803,7 +780,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             records=records_in_folders,
-            output_dir=norm_output_dir,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             enabled=zip_folders,
             attachments_subdir="attachments",
             **(params.get("attachments_zip") or {}),
@@ -829,6 +806,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             filetype="csv",
             filename="attachment_records",
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            columns=None,
+            sanitize=False,
             **(params.get("persist_photo_records") or {}),
         )
         .call()
@@ -906,7 +885,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            output_dir=norm_output_dir,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             time_range=time_range,
             language=language,
             include_details=include_details,
