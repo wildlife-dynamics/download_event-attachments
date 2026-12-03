@@ -153,5 +153,5 @@ solve-group = "test"
 no-default-feature = true
 
 [tasks]
-docker-build = "mkdir -p .tmp/ecoscope-workflows/release/artifacts/\n&& cp -r /tmp/ecoscope-workflows/release/artifacts/* .tmp/ecoscope-workflows/release/artifacts/\n&& docker buildx build -t ecoscope-workflows-event-attachments-workflow .\n"
+docker-build = "docker buildx build -t ecoscope-workflows-event-attachments-workflow ."
 ecoscope-workflows-event-attachments-workflow = "python -m ecoscope_workflows_event_attachments_workflow.cli"
