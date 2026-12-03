@@ -19,7 +19,7 @@
 set -e
 
 GENERATED_DIR="ecoscope-workflows-event-attachments-workflow"
-# REGISTRY_ENV: any env with ecoscope-platform + ext-custom installed (default:
+# REGISTRY_ENV: any env with ecoscope-platform installed (default:
 # the compiled workflow env). ext-wd is always read from ../wd-partner-tasks
 # source, so unreleased task changes show up without rebuilding anything.
 REGISTRY_ENV="${REGISTRY_ENV:-${GENERATED_DIR}/.pixi/envs/default}"
@@ -28,14 +28,13 @@ EXT_WD_SRC="${EXT_WD_SRC:-$(cd .. && pwd)/wd-partner-tasks/src/ecoscope-workflow
 REGISTRY_JSON="$(mktemp -t wt_registry_event_attachments).json"
 
 if [ ! -x "$REGISTRY_BIN" ]; then
-    echo "Error: $REGISTRY_BIN not found or not executable. Compile the workflow once (make compile), or set REGISTRY_ENV to another env with ecoscope-platform + ext-custom."
+    echo "Error: $REGISTRY_BIN not found or not executable. Compile the workflow once (make compile), or set REGISTRY_ENV to another env with ecoscope-platform."
     exit 1
 fi
 
 echo "1/2: Dumping task registry from the already-installed env..."
 time env PYTHONPATH="$EXT_WD_SRC" "$REGISTRY_BIN" --format json \
     --package ecoscope.platform.tasks \
-    --package ecoscope_workflows_ext_custom.tasks \
     --package ecoscope_workflows_ext_wd.tasks \
     > "$REGISTRY_JSON"
 
