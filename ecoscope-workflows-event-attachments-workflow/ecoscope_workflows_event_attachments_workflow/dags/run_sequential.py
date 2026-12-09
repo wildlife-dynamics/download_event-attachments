@@ -56,6 +56,9 @@ from ecoscope.platform.tasks.transformation import (
     resolve_spatial_feature_groups_for_spatial_groupers as resolve_spatial_feature_groups_for_spatial_groupers,
 )
 from ecoscope_workflows_ext_wd.tasks import (
+    add_detail_field_columns as add_detail_field_columns,
+)
+from ecoscope_workflows_ext_wd.tasks import (
     add_event_category_display as add_event_category_display,
 )
 from ecoscope_workflows_ext_wd.tasks import build_photo_records as build_photo_records
@@ -96,6 +99,9 @@ from ecoscope_workflows_ext_wd.tasks import (
     set_attachment_options as set_attachment_options,
 )
 from ecoscope_workflows_ext_wd.tasks import set_event_filters as set_event_filters
+from ecoscope_workflows_ext_wd.tasks import (
+    set_grouping_event_type as set_grouping_event_type,
+)
 from ecoscope_workflows_ext_wd.tasks import set_report_options as set_report_options
 from ecoscope_workflows_ext_wd.tasks import (
     zip_attachment_folders as zip_attachment_folders,
@@ -175,6 +181,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(time_range=time_range, **(params.get("get_timezone") or {}))
+        .call()
+    )
+
+    grouping_event_type = (
+        task(set_grouping_event_type)
+        .validate()
+        .set_task_instance_id("grouping_event_type")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("grouping_event_type") or {}))
         .call()
     )
 
@@ -712,6 +735,29 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    records_with_fields = (
+        task(add_detail_field_columns)
+        .validate()
+        .set_task_instance_id("records_with_fields")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            records=photo_records,
+            events=events_category_display,
+            client=er_client,
+            groupers=resolved_groupers,
+            language=language,
+            **(params.get("records_with_fields") or {}),
+        )
+        .call()
+    )
+
     records_in_folders = (
         task(organize_attachment_folders)
         .validate()
@@ -725,7 +771,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            records=photo_records,
+            records=records_with_fields,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             groupers=resolved_groupers,
             language=language,

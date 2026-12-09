@@ -64,12 +64,35 @@
       "description": "Choose the period of time to analyze.",
       "title": "Time Range"
     },
+    "grouping_event_type": {
+      "additionalProperties": false,
+      "properties": {
+        "event_type": {
+          "default": null,
+          "description": "Event type whose form fields are added to the Category options in Group by. Choose the same type as in Event Types. Leave empty to group only by the standard categories.",
+          "title": "Event Type for Grouping Fields",
+          "type": "string",
+          "ecoscope:transform": [
+            {
+              "transformer": "EarthRangerEnumResolver",
+              "transformer_kws": {
+                "type": "event_type",
+                "depends_on": "properties.er_client.properties.data_source.properties.name"
+              }
+            }
+          ]
+        }
+      },
+      "type": "object",
+      "required": [],
+      "title": "Event Type for Grouping Fields"
+    },
     "groupers": {
       "additionalProperties": false,
       "properties": {
         "groupers": {
           "default": null,
-          "description": "Configure how events are grouped (by category, time or location) and split into dashboard views and attachment folders. Each grouper adds a folder level, in the order listed. Leave empty for one folder per event.",
+          "description": "Configure how events are grouped (by category, time, location or a field on the event form) and split into dashboard views and attachment folders. Each grouper adds a folder level, in the order listed. Leave empty for one folder per event. Form fields appear under Category once an Event Type for Grouping Fields is chosen; for a field that holds a list, the first entry is used.",
           "items": {
             "anyOf": [
               {
@@ -92,6 +115,14 @@
               "transformer_kws": {
                 "type": "spatial_feature_group",
                 "depends_on": "properties.er_client.properties.data_source.properties.name"
+              }
+            },
+            {
+              "transformer": "EarthRangerEnumResolver",
+              "transformer_kws": {
+                "type": "event_type_schema_choice_prop",
+                "depends_on": "properties.grouping_event_type.properties.event_type",
+                "include_nested": true
               }
             }
           ]
@@ -496,6 +527,7 @@
       "workflow_details",
       "er_client",
       "time_range",
+      "grouping_event_type",
       "groupers",
       "Events",
       "Attachments",
