@@ -3,7 +3,7 @@
 [workspace]
 name = "ecoscope-workflows-event-attachments-workflow"
 channels = [
-    "file:///tmp/ecoscope-workflows-custom/release/artifacts/",
+    "https://repo.prefix.dev/ecoscope-workflows-custom/",
     "https://repo.prefix.dev/ecoscope-workflows/",
     "conda-forge",
     "microsoft",
@@ -26,7 +26,7 @@ channel = "https://conda.anaconda.org/conda-forge/"
 
 [dependencies.ecoscope-workflows-ext-wd]
 version = "==0.0.25"
-channel = "file:///tmp/ecoscope-workflows-custom/release/artifacts/"
+channel = "https://repo.prefix.dev/ecoscope-workflows-custom/"
 
 [dependencies.click]
 version = ">=8.0.0,<9.0.0"
@@ -146,5 +146,5 @@ solve-group = "test"
 no-default-feature = true
 
 [tasks]
-docker-build = "mkdir -p .tmp/ecoscope-workflows/release/artifacts/ &&\ncp -r /tmp/ecoscope-workflows/release/artifacts/* .tmp/ecoscope-workflows/release/artifacts/ &&\ndocker buildx build -t ecoscope-workflows-event-attachments-workflow .\n"
+docker-build = "docker buildx build -t ecoscope-workflows-event-attachments-workflow ."
 ecoscope-workflows-event-attachments-workflow = "python -m ecoscope_workflows_event_attachments_workflow.cli"
