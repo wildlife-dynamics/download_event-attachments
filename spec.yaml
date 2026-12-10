@@ -12,7 +12,7 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.29"
+    version: "0.0.30"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -223,12 +223,21 @@ workflow:
     id: groupers
     task: set_event_detail_groupers
 
-  # Category → Event Details rows share one `event_detail` grouper; the rest map to
-  # the platform's groupers. event_detail_fields: {event type: field key}.
+  # Each Category → Event Details row gets its own column, named after its field
+  # ("Topic"), which the dashboard shows as a View dropdown of that name; the rest map
+  # to the platform's groupers. event_detail_fields: {event type: field key};
+  # event_detail_columns: {event type: column}.
+  - id: event_detail_columns
+    task: get_event_detail_columns
+    partial:
+      groupers: ${{ workflow.groupers.return }}
+      client: ${{ workflow.er_client.return }}
+
   - id: platform_groupers
     task: to_platform_groupers
     partial:
       groupers: ${{ workflow.groupers.return }}
+      event_detail_columns: ${{ workflow.event_detail_columns.return }}
 
   - id: event_detail_fields
     task: get_event_detail_fields
@@ -456,6 +465,7 @@ workflow:
       events: ${{ workflow.events_category_display.return }}
       client: ${{ workflow.er_client.return }}
       event_detail_fields: ${{ workflow.event_detail_fields.return }}
+      event_detail_columns: ${{ workflow.event_detail_columns.return }}
       language: ${{ workflow.language.return }}
 
   # Moves the downloads into attachments/<category>/<type>/<event detail>/
@@ -470,6 +480,7 @@ workflow:
       output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
       groupers: ${{ workflow.resolved_groupers.return }}
       event_detail_fields: ${{ workflow.event_detail_fields.return }}
+      event_detail_columns: ${{ workflow.event_detail_columns.return }}
       language: ${{ workflow.language.return }}
       attachments_subdir: attachments
 

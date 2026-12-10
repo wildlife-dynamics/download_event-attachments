@@ -92,6 +92,7 @@ attachments/
 - Each event goes in one folder. When a field holds several answers, as when a meeting covered two topics, the **first** one is used. `event.txt` and the dashboard card still list them all.
 - Folders show the answers as EarthRanger displays them. An event with no answer goes in `-`.
 - Add one Event Details row per event type, each with its own field.
+- On the dashboard, each Event Details row is its own **View** dropdown, named after its field, such as "Topic". Events of other types show as `-` in it.
 - Only choice and yes/no fields are listed, so free text can't produce a folder for every spelling.
 
 ---
