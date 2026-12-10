@@ -64,6 +64,20 @@
       "description": "Choose the period of time to analyze.",
       "title": "Time Range"
     },
+    "grouping_event_type": {
+      "additionalProperties": false,
+      "properties": {
+        "event_type": {
+          "default": null,
+          "description": "Event type whose form fields are added to the Category options in Group by. Choose the same type as in Event Types. Leave empty to group only by the standard categories.",
+          "title": "Event Type for Grouping Fields",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [],
+      "title": "Event Type for Grouping Fields"
+    },
     "groupers": {
       "additionalProperties": false,
       "properties": {
@@ -470,6 +484,7 @@
       "workflow_details",
       "er_client",
       "time_range",
+      "grouping_event_type",
       "groupers",
       "event_filters",
       "attachment_options",

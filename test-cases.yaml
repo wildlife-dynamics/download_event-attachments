@@ -89,3 +89,35 @@ documents-only-en:
     report_options:
       enabled: true
       template_path: "file:///workspace/resources/templates/photo_records_annex_template.docx"
+
+group-by-form-field-pt:
+  name: Iguaçu — Caça por estrutura observada
+  description: >-
+    Hunting (caceria) events grouped by Event Type and the "Estruturas observadas: Estrutura de caça" field inside a repeating section. Each event goes under its first structure; events with none go in "Não definido".
+  params:
+    workflow_details:
+      name: Anexo – Registro Fotográfico
+      description: ""
+    er_client:
+      data_source:
+        name: parnaiguacu
+    time_range:
+      since: "2026-05-01T03:00:00.000Z"
+      until: "2026-07-01T03:00:00.000Z"
+      timezone:
+        label: "UTC-03:00"
+        tzCode: America/Sao_Paulo
+        name: America/Sao_Paulo
+        utc: "-03:00"
+    grouping_event_type:
+      event_type: caceria
+    groupers:
+      groupers:
+        - index_name: event_type
+        - index_name: tipo_de_registro.estrutura_de_caa
+    event_filters:
+      event_types: [caceria]
+      link_to_patrol: false
+    attachment_options:
+      language: pt
+      photo_size: large
