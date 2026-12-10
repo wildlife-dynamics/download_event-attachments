@@ -17,13 +17,12 @@ Open the workflow in Ecoscope and fill in the config page from top to bottom. On
 1. **Workflow Details:** a name for this run, for example `Iguaçu · May–June 2026`, and an optional description.
 2. **Data Source:** the site's EarthRanger connection.
 3. **Time Range:** the period, **Since** to **Until**, and the **Timezone**. Event times are shown in this timezone.
-4. **Event Type for Grouping Fields** (optional): an event type whose form fields you want to group by, for example Community Engagement for its Topic. See [Group by a form field](#group-by-a-form-field).
-5. **Group by** (optional): split the events into dashboard views, folders and Word documents. See [Group by](#group-by).
-6. **Events**
+4. **Group by** (optional): split the events into dashboard views, folders and Word documents. See [Group by](#group-by).
+5. **Events**
    - **Event Types:** which event types to include. Empty means all.
    - **Link to Patrol:** off by default. Groups the events by patrol and leg. See [Link to Patrol](#link-to-patrol).
    - **Event States** *(advanced)*: New, Active, Resolved or Review. Empty means all.
-7. **Attachments**
+6. **Attachments**
    - **File Types:** Photos, Documents, Audio and/or Video. Photos by default. Empty downloads every file, videos included. See [File types](#file-types).
    - **Language:** English, Português or Español, for the dashboard, the folder names, the `event.txt` files and the Word document. Names and values that come from EarthRanger stay as they are there.
    - **Photo Size** *(advanced)*: **Original** (default), **Extra Large** (up to 1920 px) or **Large** (up to 800 px). The smaller sizes download faster, and only jpg, png, gif and tif photos have them; every other file is downloaded as the original.
@@ -31,7 +30,7 @@ Open the workflow in Ecoscope and fill in the config page from top to bottom. On
    - **Sort Order** *(advanced)*: **Ascending** (default) puts the oldest event first, as Record 01. **Descending** puts the newest first.
    - **Include Event Details** *(advanced)*: on by default. Lists the filled-in fields of each event's form.
    - **Create Zip File** *(advanced)*: on by default. Adds `attachments.zip` to the Files tab. Off lists each file in the Files tab instead.
-8. **Photographic Annex:** tick **Generate Word Document** to create the annex. It shows only when File Types is empty or includes Photos. Ticking it opens:
+7. **Photographic Annex:** tick **Generate Word Document** to create the annex. It shows only when File Types is empty or includes Photos. Ticking it opens:
    - **Report Title:** the cover title. Empty uses the default title for the language.
    - **Subtitle:** empty shows the group and the period.
    - **Organization:** shown on the cover and in the page header.
@@ -39,7 +38,7 @@ Open the workflow in Ecoscope and fill in the config page from top to bottom. On
    - **Introduction:** the cover paragraph. Empty uses the default text for the language.
    - **File Name** *(advanced)*: `photographic_annex` by default, without `.docx`.
    - **Template** *(advanced)*: a path or URL to the Word template. The default is this repository's. See [Can the Word document look different?](#can-the-word-document-look-different)
-9. Press **Run**.
+8. Press **Run**.
 
 ### What it reads from EarthRanger
 
@@ -54,12 +53,12 @@ The workflow can only show what was recorded: an event without files has nothing
 
 ## Group by
 
-Leave **Group by** empty for one dashboard view and one Word document, with one folder per event. Each grouper you add splits the results further and adds a folder level, in the order listed:
+Leave **Group by** empty for one dashboard view and one Word document. Each grouper you add splits the results further. Folders always start with the event category and event type, whatever is chosen here; see [The folders](#the-folders).
 
 | Grouper | One view for each |
 |---|---|
 | **Category**: Event Type, Event Category, Event State, Priority or Reported By | value, e.g. each event type |
-| **Category**: a field on the event form, such as Topic | answer, e.g. each topic. See [Group by a form field](#group-by-a-form-field) |
+| **Category**: Event Detail, a field on one event type's form, such as Topic | answer, e.g. each topic. See [Group by a form field](#group-by-a-form-field) |
 | **Time**: Year, Month, Year and Month, Day of the year, Day of the month, Day of the week, Hour or Date | period, from the event time |
 | **Spatial**: an EarthRanger spatial feature group | zone in the group; events outside every zone are left out |
 | A combination, e.g. Event Type + Month | combination, e.g. "Hunting · June" |
@@ -70,25 +69,29 @@ When a grouper is set and the period has no events with files, there is nothing 
 
 ### Group by a form field
 
-Pick an event type under **Event Type for Grouping Fields**, and its choice fields join the **Category** list in Group by, named as on the EarthRanger form. A field inside a repeating section shows with its section, as in "Topics: Topic". For community meetings filed by topic:
+Add a **Category** row and choose **Event Detail**. The row then asks for an **Event Type** and a **Field**; the Field list holds that type's choice and yes/no fields, named as on the EarthRanger form. A field inside a repeating section shows with its section, as in "Topics: Topic". For community meetings filed by topic:
 
 | Setting | Value |
 |---|---|
 | Event Types | Community Engagement |
-| Event Type for Grouping Fields | Community Engagement |
-| Group by | Category: Event Type, then Category: Topics: Topic |
+| Group by | Category: Event Detail, Event Type Community Engagement, Field Topics: Topic |
 
 ```
 attachments/
-└── Community Engagement/
-    ├── Theory of Change (ToC)/
-    │   └── 2278/
-    └── Carbon 101/
-        └── 2290/
+└── Community/
+    └── Community Engagement/
+        ├── Theory of Change (ToC)/
+        │   └── 2278/
+        ├── Carbon 101/
+        │   └── 2290/
+        └── -/
+            └── 2301/
 ```
 
+- The field's folder sits under its own event type. Events of other types skip that level.
 - Each event goes in one folder. When a field holds several answers, as when a meeting covered two topics, the **first** one is used. `event.txt` and the dashboard card still list them all.
-- Folders show the answers as EarthRanger displays them. An event with no answer, or of another type, goes in "Not set".
+- Folders show the answers as EarthRanger displays them. An event with no answer goes in `-`.
+- Add one Event Detail row per event type, each with its own field.
 - Only choice and yes/no fields are listed, so free text can't produce a folder for every spelling.
 
 ---
@@ -130,12 +133,15 @@ Every file lands in one `attachments` folder, built from the outside in:
 
 | Level | Comes from | Example |
 |---|---|---|
-| One per grouper, in the order chosen | **Group by** | `Hunting`, `June`, a zone's name |
+| Event category | always | `Security` |
+| Event type | always | `Hunting` |
+| Event Detail answer | **Group by** Event Detail, for that event type only | `Snare` |
+| One per other grouper, in the order chosen | **Group by** Time, Location, Priority, Event State or Reported By | `June`, a zone's name |
 | Patrol | **Link to Patrol** | `Patrol 155` or `Not linked to patrol` |
 | Event | always | `2278`, the event ID |
 | Files | always | `01_IMG_0412.jpg`, `02_report.pdf`, numbered in upload order |
 
-Without Group by or Link to Patrol, each event folder sits straight in `attachments/`. Folder names follow the language you chose (`Patrulha 155`, `Junho`), and blank values go in a "Not set" folder. Files are numbered because EarthRanger lets two files on one event share a name; the number keeps both.
+Without Group by or Link to Patrol, each event folder sits under its category and type, as in `attachments/Security/Hunting/2278/`. Event Type and Event Category rows in Group by add no extra level. Folder names follow the language you chose (`Patrulha 155`, `Junho`), and blank values go in a folder named `-`. Files are numbered because EarthRanger lets two files on one event share a name; the number keeps both.
 
 Each event folder also has an **`event.txt`**: the event ID, date and time, classification, coordinates, patrol and leg, the event details, and its list of files under their original names. It travels with the files, so the folder still makes sense when shared on its own.
 
@@ -203,7 +209,7 @@ The zone has no name in EarthRanger, so its ID is used instead. Give the zone a 
 Every event goes in exactly one folder, under its first answer: the first topic entered in EarthRanger. Its `event.txt` and dashboard card list every topic.
 
 **Topic isn't in the Category list.**
-Pick the event type under **Event Type for Grouping Fields** first. If it still doesn't show, the event type uses EarthRanger's older form format, which doesn't list its fields; ask the Ecoscope team.
+Choose **Event Detail** in the Category row, then the event type; the Field list shows that type's fields. If it still doesn't show, the event type uses EarthRanger's older form format, which doesn't list its fields; ask the Ecoscope team.
 
 **The run is slow.**
 Originals are downloaded by default. Choose **Large** or **Extra Large** under Photo Size for a faster run; the Word document looks the same with Extra Large. Leave Video out of File Types unless you need it.

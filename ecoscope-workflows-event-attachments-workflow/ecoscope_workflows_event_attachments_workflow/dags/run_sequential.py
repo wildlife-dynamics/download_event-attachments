@@ -11,7 +11,6 @@ from ecoscope.platform.tasks.filter import (
     get_timezone_from_time_range as get_timezone_from_time_range,
 )
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
-from ecoscope.platform.tasks.groupby import set_groupers as set_groupers
 from ecoscope.platform.tasks.groupby import split_groups as split_groups
 from ecoscope.platform.tasks.io import (
     get_event_type_display_names_from_events as get_event_type_display_names_from_events,
@@ -69,6 +68,9 @@ from ecoscope_workflows_ext_wd.tasks import (
 from ecoscope_workflows_ext_wd.tasks import (
     generate_photo_records_report as generate_photo_records_report,
 )
+from ecoscope_workflows_ext_wd.tasks import (
+    get_event_detail_fields as get_event_detail_fields,
+)
 from ecoscope_workflows_ext_wd.tasks import get_file_types as get_file_types
 from ecoscope_workflows_ext_wd.tasks import (
     get_filter_event_states as get_filter_event_states,
@@ -98,11 +100,12 @@ from ecoscope_workflows_ext_wd.tasks import (
 from ecoscope_workflows_ext_wd.tasks import (
     set_attachment_options as set_attachment_options,
 )
-from ecoscope_workflows_ext_wd.tasks import set_event_filters as set_event_filters
 from ecoscope_workflows_ext_wd.tasks import (
-    set_grouping_event_type as set_grouping_event_type,
+    set_event_detail_groupers as set_event_detail_groupers,
 )
+from ecoscope_workflows_ext_wd.tasks import set_event_filters as set_event_filters
 from ecoscope_workflows_ext_wd.tasks import set_report_options as set_report_options
+from ecoscope_workflows_ext_wd.tasks import to_platform_groupers as to_platform_groupers
 from ecoscope_workflows_ext_wd.tasks import (
     zip_attachment_folders as zip_attachment_folders,
 )
@@ -184,25 +187,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    grouping_event_type = (
-        task(set_grouping_event_type)
-        .validate()
-        .set_task_instance_id("grouping_event_type")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(**(params.get("grouping_event_type") or {}))
-        .call()
-    )
-
     groupers = (
-        task(set_groupers)
+        task(set_event_detail_groupers)
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
@@ -215,6 +201,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(**(params.get("groupers") or {}))
+        .call()
+    )
+
+    platform_groupers = (
+        task(to_platform_groupers)
+        .validate()
+        .set_task_instance_id("platform_groupers")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(groupers=groupers, **(params.get("platform_groupers") or {}))
+        .call()
+    )
+
+    event_detail_fields = (
+        task(get_event_detail_fields)
+        .validate()
+        .set_task_instance_id("event_detail_fields")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(groupers=groupers, **(params.get("event_detail_fields") or {}))
         .call()
     )
 
@@ -231,7 +251,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(groupers=groupers, **(params.get("spatial_group_names") or {}))
+        .partial(
+            groupers=platform_groupers, **(params.get("spatial_group_names") or {})
+        )
         .call()
     )
 
@@ -266,7 +288,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            groupers=groupers,
+            groupers=platform_groupers,
             spatial_feature_groups=spatial_feature_groups,
             **(params.get("resolved_groupers") or {}),
         )
@@ -751,7 +773,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             records=photo_records,
             events=events_category_display,
             client=er_client,
-            groupers=resolved_groupers,
+            event_detail_fields=event_detail_fields,
             language=language,
             **(params.get("records_with_fields") or {}),
         )
@@ -774,6 +796,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             records=records_with_fields,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             groupers=resolved_groupers,
+            event_detail_fields=event_detail_fields,
             language=language,
             attachments_subdir="attachments",
             **(params.get("records_in_folders") or {}),

@@ -12,37 +12,18 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.26"
+    version: "0.0.27"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
   properties:
-    groupers.properties.groupers.description: >-
-      Configure how events are grouped (by category, time, location or a field
-      on the event form) and split into dashboard views and attachment
-      folders. Each grouper adds a folder level, in the order listed. Leave
-      empty for one folder per event. Form fields appear under Category once
-      an Event Type for Grouping Fields is chosen; for a field that holds a
-      list, the first entry is used.
     groupers.properties.groupers.ecoscope:transform:
       - transformer: EarthRangerEnumResolver
         transformer_kws:
           type: spatial_feature_group
           depends_on: properties.er_client.properties.data_source.properties.name
-      # The picked event type's choice fields join the Category dropdown, nested
-      # ones as e.g. topics.topic ("Topics: Topic"); v2 event types only.
-      - transformer: EarthRangerEnumResolver
-        transformer_kws:
-          type: event_type_schema_choice_prop
-          depends_on: properties.grouping_event_type.properties.event_type
-          include_nested: true
-    grouping_event_type.properties.event_type.ecoscope:transform:
-      - transformer: EarthRangerEnumResolver
-        transformer_kws:
-          type: event_type
-          depends_on: properties.er_client.properties.data_source.properties.name
     groupers.properties.groupers.items.anyOf:
-      - "$ref": "#/$defs/ValueGrouper"
+      - "$ref": "#/$defs/CategoryGrouper"
       - "$ref": "#/$defs/TemporalGrouper"
       - "$ref": "#/$defs/SpatialGrouper"
 
@@ -170,18 +151,19 @@ rjsf-overrides:
                 default: ""
 
   $defs:
-    ValueGrouper.properties.index_name.oneOf:
-      - const: event_type
-        title: Event Type
-      - const: event_category
-        title: Event Category
-      - const: event_state
-        title: Event State
-      - const: priority
-        title: Priority
-      - const: reported_by
-        title: Reported By
-
+    # Category → Event Detail: Event Type, then that type's form fields (nested ones as
+    # topics.topic, "Topics: Topic"; v2 event types only), in the same Group by row.
+    CategoryGrouper.then.properties.event_type.ecoscope:transform:
+      - transformer: EarthRangerEnumResolver
+        transformer_kws:
+          type: event_type
+          depends_on: properties.er_client.properties.data_source.properties.name
+    CategoryGrouper.then.properties.field.ecoscope:transform:
+      - transformer: EarthRangerEnumResolver
+        transformer_kws:
+          type: event_type_schema_choice_prop
+          depends_on: properties.event_type
+          include_nested: true
   uiSchema:
     Events.event_filters.ui:order:
       - event_types
@@ -237,20 +219,28 @@ workflow:
     partial:
       time_range: ${{ workflow.time_range.return }}
 
-  - name: Event Type for Grouping Fields
-    id: grouping_event_type
-    task: set_grouping_event_type
-
   - name: Group by
     id: groupers
-    task: set_groupers
+    task: set_event_detail_groupers
+
+  # Category → Event Detail rows share one `event_detail` grouper; the rest map to
+  # the platform's groupers. event_detail_fields: {event type: field key}.
+  - id: platform_groupers
+    task: to_platform_groupers
+    partial:
+      groupers: ${{ workflow.groupers.return }}
+
+  - id: event_detail_fields
+    task: get_event_detail_fields
+    partial:
+      groupers: ${{ workflow.groupers.return }}
 
   # Location grouping: fetch each chosen spatial feature group from ER and
   # attach its regions to the SpatialGrouper (no-op without one).
   - id: spatial_group_names
     task: extract_spatial_grouper_feature_group_names
     partial:
-      groupers: ${{ workflow.groupers.return }}
+      groupers: ${{ workflow.platform_groupers.return }}
 
   - id: spatial_feature_groups
     task: get_spatial_features_group
@@ -263,7 +253,7 @@ workflow:
   - id: resolved_groupers
     task: resolve_spatial_feature_groups_for_spatial_groupers
     partial:
-      groupers: ${{ workflow.groupers.return }}
+      groupers: ${{ workflow.platform_groupers.return }}
       spatial_feature_groups: ${{ workflow.spatial_feature_groups.return }}
 
   - title: Events
@@ -454,10 +444,8 @@ workflow:
       language: ${{ workflow.language.return }}
       patrol_links: ${{ workflow.patrol_links.return }}
 
-  # Moves the downloads into attachments/<grouper 1>/.../<serial>/, one
-  # folder level per grouper (none: one folder per event), with event.txt.
-  # Group by form fields (topics.topic, ...): one display value per record,
-  # first entry for lists, "Not set" when blank, before folders and views.
+  # Category → Event Detail: one `event_detail` value per record, from its own event
+  # type's field (first entry for lists), "-" when blank or for other types.
   - id: records_with_fields
     task: add_detail_field_columns
     skipif:
@@ -467,9 +455,11 @@ workflow:
       records: ${{ workflow.photo_records.return }}
       events: ${{ workflow.events_category_display.return }}
       client: ${{ workflow.er_client.return }}
-      groupers: ${{ workflow.resolved_groupers.return }}
+      event_detail_fields: ${{ workflow.event_detail_fields.return }}
       language: ${{ workflow.language.return }}
 
+  # Moves the downloads into attachments/<category>/<type>/<event detail>/
+  # <Group by levels>/<patrol>/<serial>/, with event.txt; "-" for blanks.
   - id: records_in_folders
     task: organize_attachment_folders
     skipif:
@@ -479,6 +469,7 @@ workflow:
       records: ${{ workflow.records_with_fields.return }}
       output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
       groupers: ${{ workflow.resolved_groupers.return }}
+      event_detail_fields: ${{ workflow.event_detail_fields.return }}
       language: ${{ workflow.language.return }}
       attachments_subdir: attachments
 
