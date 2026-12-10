@@ -69,7 +69,6 @@
       "properties": {
         "groupers": {
           "default": null,
-          "description": "Group events into folders and dashboard views. Folders always start with Event Category and Event Type; each row adds a level after them, in the order listed. Category → Event Detail groups by a field on one event type's form.",
           "items": {
             "anyOf": [
               {
@@ -81,7 +80,8 @@
               {
                 "$ref": "#/$defs/SpatialGrouper"
               }
-            ]
+            ],
+            "title": "Group by"
           },
           "title": " ",
           "type": "array",
@@ -339,7 +339,6 @@
       "type": "object"
     },
     "CategoryGrouper": {
-      "description": "A Group by Category row; Event Detail rows also name an event type and its field.",
       "if": {
         "properties": {
           "index_name": {
@@ -366,16 +365,8 @@
               "title": "Event State"
             },
             {
-              "const": "priority",
-              "title": "Priority"
-            },
-            {
-              "const": "reported_by",
-              "title": "Reported By"
-            },
-            {
               "const": "event_details",
-              "title": "Event Detail"
+              "title": "Event Details"
             }
           ],
           "title": "Category",

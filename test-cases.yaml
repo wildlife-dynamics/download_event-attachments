@@ -93,7 +93,7 @@ documents-only-en:
 group-by-form-field-pt:
   name: Iguaçu — Caça por estrutura observada
   description: >-
-    Hunting (caceria) events grouped by Event Detail: the "Estruturas observadas: Estrutura de caça" field inside a repeating section. Each event goes under Ameaças/Caça and its first structure; events with none go in "-".
+    Hunting (caceria) events grouped by Event Details: the "Estruturas observadas: Estrutura de caça" field inside a repeating section. Each event goes under Ameaças/Caça and its first structure; events with none go in "-".
   params:
     workflow_details:
       name: Anexo – Registro Fotográfico

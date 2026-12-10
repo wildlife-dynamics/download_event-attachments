@@ -57,8 +57,8 @@ Leave **Group by** empty for one dashboard view and one Word document. Each grou
 
 | Grouper | One view for each |
 |---|---|
-| **Category**: Event Type, Event Category, Event State, Priority or Reported By | value, e.g. each event type |
-| **Category**: Event Detail, a field on one event type's form, such as Topic | answer, e.g. each topic. See [Group by a form field](#group-by-a-form-field) |
+| **Category**: Event Type, Event Category or Event State | value, e.g. each event type |
+| **Category**: Event Details, a field on one event type's form, such as Topic | answer, e.g. each topic. See [Group by a form field](#group-by-a-form-field) |
 | **Time**: Year, Month, Year and Month, Day of the year, Day of the month, Day of the week, Hour or Date | period, from the event time |
 | **Spatial**: an EarthRanger spatial feature group | zone in the group; events outside every zone are left out |
 | A combination, e.g. Event Type + Month | combination, e.g. "Hunting · June" |
@@ -69,12 +69,12 @@ When a grouper is set and the period has no events with files, there is nothing 
 
 ### Group by a form field
 
-Add a **Category** row and choose **Event Detail**. The row then asks for an **Event Type** and a **Field**; the Field list holds that type's choice and yes/no fields, named as on the EarthRanger form. A field inside a repeating section shows with its section, as in "Topics: Topic". For community meetings filed by topic:
+Add a **Category** row and choose **Event Details**. The row then asks for an **Event Type** and a **Field**; the Field list holds that type's choice and yes/no fields, named as on the EarthRanger form. A field inside a repeating section shows with its section, as in "Topics: Topic". For community meetings filed by topic:
 
 | Setting | Value |
 |---|---|
 | Event Types | Community Engagement |
-| Group by | Category: Event Detail, Event Type Community Engagement, Field Topics: Topic |
+| Group by | Category: Event Details, Event Type Community Engagement, Field Topics: Topic |
 
 ```
 attachments/
@@ -91,7 +91,7 @@ attachments/
 - The field's folder sits under its own event type. Events of other types skip that level.
 - Each event goes in one folder. When a field holds several answers, as when a meeting covered two topics, the **first** one is used. `event.txt` and the dashboard card still list them all.
 - Folders show the answers as EarthRanger displays them. An event with no answer goes in `-`.
-- Add one Event Detail row per event type, each with its own field.
+- Add one Event Details row per event type, each with its own field.
 - Only choice and yes/no fields are listed, so free text can't produce a folder for every spelling.
 
 ---
@@ -135,8 +135,8 @@ Every file lands in one `attachments` folder, built from the outside in:
 |---|---|---|
 | Event category | always | `Security` |
 | Event type | always | `Hunting` |
-| Event Detail answer | **Group by** Event Detail, for that event type only | `Snare` |
-| One per other grouper, in the order chosen | **Group by** Time, Location, Priority, Event State or Reported By | `June`, a zone's name |
+| Event Details answer | **Group by** Event Details, for that event type only | `Snare` |
+| One per other grouper, in the order chosen | **Group by** Time, Location or Event State | `June`, a zone's name |
 | Patrol | **Link to Patrol** | `Patrol 155` or `Not linked to patrol` |
 | Event | always | `2278`, the event ID |
 | Files | always | `01_IMG_0412.jpg`, `02_report.pdf`, numbered in upload order |
@@ -209,7 +209,7 @@ The zone has no name in EarthRanger, so its ID is used instead. Give the zone a 
 Every event goes in exactly one folder, under its first answer: the first topic entered in EarthRanger. Its `event.txt` and dashboard card list every topic.
 
 **Topic isn't in the Category list.**
-Choose **Event Detail** in the Category row, then the event type; the Field list shows that type's fields. If it still doesn't show, the event type uses EarthRanger's older form format, which doesn't list its fields; ask the Ecoscope team.
+Choose **Event Details** in the Category row, then the event type; the Field list shows that type's fields. If it still doesn't show, the event type uses EarthRanger's older form format, which doesn't list its fields; ask the Ecoscope team.
 
 **The run is slow.**
 Originals are downloaded by default. Choose **Large** or **Extra Large** under Photo Size for a faster run; the Word document looks the same with Extra Large. Leave Video out of File Types unless you need it.

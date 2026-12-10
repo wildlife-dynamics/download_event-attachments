@@ -12,7 +12,7 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.27"
+    version: "0.0.28"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -151,7 +151,7 @@ rjsf-overrides:
                 default: ""
 
   $defs:
-    # Category → Event Detail: Event Type, then that type's form fields (nested ones as
+    # Category → Event Details: Event Type, then that type's form fields (nested ones as
     # topics.topic, "Topics: Topic"; v2 event types only), in the same Group by row.
     CategoryGrouper.then.properties.event_type.ecoscope:transform:
       - transformer: EarthRangerEnumResolver
@@ -223,7 +223,7 @@ workflow:
     id: groupers
     task: set_event_detail_groupers
 
-  # Category → Event Detail rows share one `event_detail` grouper; the rest map to
+  # Category → Event Details rows share one `event_detail` grouper; the rest map to
   # the platform's groupers. event_detail_fields: {event type: field key}.
   - id: platform_groupers
     task: to_platform_groupers
@@ -444,7 +444,7 @@ workflow:
       language: ${{ workflow.language.return }}
       patrol_links: ${{ workflow.patrol_links.return }}
 
-  # Category → Event Detail: one `event_detail` value per record, from its own event
+  # Category → Event Details: one `event_detail` value per record, from its own event
   # type's field (first entry for lists), "-" when blank or for other types.
   - id: records_with_fields
     task: add_detail_field_columns
