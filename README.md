@@ -53,7 +53,7 @@ The workflow can only show what was recorded: an event without files has nothing
 
 ## Group by
 
-Leave **Group by** empty for one dashboard view and one Word document. Each grouper you add splits the results further. Folders always start with the event category and event type, whatever is chosen here; see [The folders](#the-folders).
+Leave **Group by** empty for one dashboard view and one Word document. Each grouper you add splits the results further, and adds a folder level in the same order; see [The folders](#the-folders).
 
 | Grouper | One view for each |
 |---|---|
@@ -78,20 +78,21 @@ Add a **Category** row and choose **Event Details**. The row then asks for an **
 
 ```
 attachments/
-└── Community/
-    └── Community Engagement/
-        ├── Theory of Change (ToC)/
-        │   └── 2278/
-        ├── Carbon 101/
-        │   └── 2290/
-        └── -/
-            └── 2301/
+└── Topic/
+    ├── Theory of Change (ToC)/
+    │   └── 2278/
+    ├── Carbon 101/
+    │   └── 2290/
+    └── -/
+        └── 2301/
 ```
 
-- The field's folder sits under its own event type. Events of other types skip that level.
+- An Event Details row adds two folder levels: the field's title, then its answer.
+- Only events of the row's event type get those levels. An event that no Group by level applies to goes in `-`.
 - Each event goes in one folder. When a field holds several answers, as when a meeting covered two topics, the **first** one is used. `event.txt` and the dashboard card still list them all.
 - Folders show the answers as EarthRanger displays them. An event with no answer goes in `-`.
-- Add one Event Details row per event type, each with its own field.
+- One event type can have several Event Details rows, each with its own field. They nest in the order of the rows: with Meeting Location first and Topic second, a meeting goes in `Meeting Location/Olorte/Topic/Carbon 101/`. Put the broader field first, such as a place, then the more specific one.
+- Each Event Details row adds folder levels and a View dropdown. More than two or three split the events into many small folders and views, each with its own Word document.
 - On the dashboard, each Event Details row is its own **View** dropdown, named after its field, such as "Topic". Events of other types show as `-` in it.
 - Only choice and yes/no fields are listed, so free text can't produce a folder for every spelling.
 
@@ -134,15 +135,13 @@ Every file lands in one `attachments` folder, built from the outside in:
 
 | Level | Comes from | Example |
 |---|---|---|
-| Event category | always | `Security` |
-| Event type | always | `Hunting` |
-| Event Details answer | **Group by** Event Details, for that event type only | `Snare` |
-| One per other grouper, in the order chosen | **Group by** Time, Location or Event State | `June`, a zone's name |
+| One per grouper, in the order chosen | **Group by** Event Category, Event Type, Event State, Time or Location | `Security`, `Hunting`, `June`, a zone's name |
+| Two per Event Details row: the field, then its answer | **Group by** Event Details, for that event type only | `Bait`, then `Salt lick` |
 | Patrol | **Link to Patrol** | `Patrol 155` or `Not linked to patrol` |
 | Event | always | `2278`, the event ID |
 | Files | always | `01_IMG_0412.jpg`, `02_report.pdf`, numbered in upload order |
 
-Without Group by or Link to Patrol, each event folder sits under its category and type, as in `attachments/Security/Hunting/2278/`. Event Type and Event Category rows in Group by add no extra level. Folder names follow the language you chose (`Patrulha 155`, `Junho`), and blank values go in a folder named `-`. Files are numbered because EarthRanger lets two files on one event share a name; the number keeps both.
+Without Group by or Link to Patrol, event folders sit directly in `attachments`, as in `attachments/2278/`. Add Event Category and Event Type rows to sort them by category and type. Folder names follow the language you chose (`Patrulha 155`, `Junho`), and blank values go in a folder named `-`. Files are numbered because EarthRanger lets two files on one event share a name; the number keeps both.
 
 Each event folder also has an **`event.txt`**: the event ID, date and time, classification, coordinates, patrol and leg, the event details, and its list of files under their original names. It travels with the files, so the folder still makes sense when shared on its own.
 

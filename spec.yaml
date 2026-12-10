@@ -12,7 +12,7 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.30"
+    version: "0.0.32"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -225,8 +225,8 @@ workflow:
 
   # Each Category → Event Details row gets its own column, named after its field
   # ("Topic"), which the dashboard shows as a View dropdown of that name; the rest map
-  # to the platform's groupers. event_detail_fields: {event type: field key};
-  # event_detail_columns: {event type: column}.
+  # to the platform's groupers. event_detail_columns: {column: [event type, field]},
+  # one per row in row order; one event type may have several.
   - id: event_detail_columns
     task: get_event_detail_columns
     partial:
@@ -238,11 +238,6 @@ workflow:
     partial:
       groupers: ${{ workflow.groupers.return }}
       event_detail_columns: ${{ workflow.event_detail_columns.return }}
-
-  - id: event_detail_fields
-    task: get_event_detail_fields
-    partial:
-      groupers: ${{ workflow.groupers.return }}
 
   # Location grouping: fetch each chosen spatial feature group from ER and
   # attach its regions to the SpatialGrouper (no-op without one).
@@ -464,7 +459,6 @@ workflow:
       records: ${{ workflow.photo_records.return }}
       events: ${{ workflow.events_category_display.return }}
       client: ${{ workflow.er_client.return }}
-      event_detail_fields: ${{ workflow.event_detail_fields.return }}
       event_detail_columns: ${{ workflow.event_detail_columns.return }}
       language: ${{ workflow.language.return }}
 
@@ -479,7 +473,6 @@ workflow:
       records: ${{ workflow.records_with_fields.return }}
       output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
       groupers: ${{ workflow.resolved_groupers.return }}
-      event_detail_fields: ${{ workflow.event_detail_fields.return }}
       event_detail_columns: ${{ workflow.event_detail_columns.return }}
       language: ${{ workflow.language.return }}
       attachments_subdir: attachments
