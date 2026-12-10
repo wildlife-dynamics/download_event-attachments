@@ -71,9 +71,6 @@ from ecoscope_workflows_ext_wd.tasks import (
 from ecoscope_workflows_ext_wd.tasks import (
     get_event_detail_columns as get_event_detail_columns,
 )
-from ecoscope_workflows_ext_wd.tasks import (
-    get_event_detail_fields as get_event_detail_fields,
-)
 from ecoscope_workflows_ext_wd.tasks import get_file_types as get_file_types
 from ecoscope_workflows_ext_wd.tasks import (
     get_filter_event_states as get_filter_event_states,
@@ -246,23 +243,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             event_detail_columns=event_detail_columns,
             **(params.get("platform_groupers") or {}),
         )
-        .call()
-    )
-
-    event_detail_fields = (
-        task(get_event_detail_fields)
-        .validate()
-        .set_task_instance_id("event_detail_fields")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(groupers=groupers, **(params.get("event_detail_fields") or {}))
         .call()
     )
 
@@ -801,7 +781,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             records=photo_records,
             events=events_category_display,
             client=er_client,
-            event_detail_fields=event_detail_fields,
             event_detail_columns=event_detail_columns,
             language=language,
             **(params.get("records_with_fields") or {}),
@@ -825,7 +804,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             records=records_with_fields,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             groupers=resolved_groupers,
-            event_detail_fields=event_detail_fields,
             event_detail_columns=event_detail_columns,
             language=language,
             attachments_subdir="attachments",
