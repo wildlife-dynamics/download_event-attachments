@@ -69,6 +69,9 @@ from ecoscope_workflows_ext_wd.tasks import (
     generate_photo_records_report as generate_photo_records_report,
 )
 from ecoscope_workflows_ext_wd.tasks import (
+    get_event_detail_columns as get_event_detail_columns,
+)
+from ecoscope_workflows_ext_wd.tasks import (
     get_event_detail_fields as get_event_detail_fields,
 )
 from ecoscope_workflows_ext_wd.tasks import get_file_types as get_file_types
@@ -204,6 +207,27 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    event_detail_columns = (
+        task(get_event_detail_columns)
+        .validate()
+        .set_task_instance_id("event_detail_columns")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            groupers=groupers,
+            client=er_client,
+            **(params.get("event_detail_columns") or {}),
+        )
+        .call()
+    )
+
     platform_groupers = (
         task(to_platform_groupers)
         .validate()
@@ -217,7 +241,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(groupers=groupers, **(params.get("platform_groupers") or {}))
+        .partial(
+            groupers=groupers,
+            event_detail_columns=event_detail_columns,
+            **(params.get("platform_groupers") or {}),
+        )
         .call()
     )
 
@@ -774,6 +802,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             events=events_category_display,
             client=er_client,
             event_detail_fields=event_detail_fields,
+            event_detail_columns=event_detail_columns,
             language=language,
             **(params.get("records_with_fields") or {}),
         )
@@ -797,6 +826,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             groupers=resolved_groupers,
             event_detail_fields=event_detail_fields,
+            event_detail_columns=event_detail_columns,
             language=language,
             attachments_subdir="attachments",
             **(params.get("records_in_folders") or {}),
