@@ -64,39 +64,15 @@
       "description": "Choose the period of time to analyze.",
       "title": "Time Range"
     },
-    "grouping_event_type": {
-      "additionalProperties": false,
-      "properties": {
-        "event_type": {
-          "default": null,
-          "description": "Event type whose form fields are added to the Category options in Group by. Choose the same type as in Event Types. Leave empty to group only by the standard categories.",
-          "title": "Event Type for Grouping Fields",
-          "type": "string",
-          "ecoscope:transform": [
-            {
-              "transformer": "EarthRangerEnumResolver",
-              "transformer_kws": {
-                "type": "event_type",
-                "depends_on": "properties.er_client.properties.data_source.properties.name"
-              }
-            }
-          ]
-        }
-      },
-      "type": "object",
-      "required": [],
-      "title": "Event Type for Grouping Fields"
-    },
     "groupers": {
       "additionalProperties": false,
       "properties": {
         "groupers": {
           "default": null,
-          "description": "Configure how events are grouped (by category, time, location or a field on the event form) and split into dashboard views and attachment folders. Each grouper adds a folder level, in the order listed. Leave empty for one folder per event. Form fields appear under Category once an Event Type for Grouping Fields is chosen; for a field that holds a list, the first entry is used.",
           "items": {
             "anyOf": [
               {
-                "$ref": "#/$defs/ValueGrouper"
+                "$ref": "#/$defs/CategoryGrouper"
               },
               {
                 "$ref": "#/$defs/TemporalGrouper"
@@ -115,14 +91,6 @@
               "transformer_kws": {
                 "type": "spatial_feature_group",
                 "depends_on": "properties.er_client.properties.data_source.properties.name"
-              }
-            },
-            {
-              "transformer": "EarthRangerEnumResolver",
-              "transformer_kws": {
-                "type": "event_type_schema_choice_prop",
-                "depends_on": "properties.grouping_event_type.properties.event_type",
-                "include_nested": true
               }
             }
           ]
@@ -370,6 +338,83 @@
       "title": "TimezoneInfo",
       "type": "object"
     },
+    "CategoryGrouper": {
+      "if": {
+        "properties": {
+          "index_name": {
+            "const": "event_details"
+          }
+        },
+        "required": [
+          "index_name"
+        ]
+      },
+      "properties": {
+        "index_name": {
+          "oneOf": [
+            {
+              "const": "event_type",
+              "title": "Event Type"
+            },
+            {
+              "const": "event_category",
+              "title": "Event Category"
+            },
+            {
+              "const": "event_state",
+              "title": "Event State"
+            },
+            {
+              "const": "event_details",
+              "title": "Event Details"
+            }
+          ],
+          "title": "Category",
+          "type": "string"
+        }
+      },
+      "required": [
+        "index_name"
+      ],
+      "then": {
+        "properties": {
+          "event_type": {
+            "title": "Event Type",
+            "type": "string",
+            "ecoscope:transform": [
+              {
+                "transformer": "EarthRangerEnumResolver",
+                "transformer_kws": {
+                  "type": "event_type",
+                  "depends_on": "properties.er_client.properties.data_source.properties.name"
+                }
+              }
+            ]
+          },
+          "field": {
+            "description": "For a field that holds a list, the first entry is used.",
+            "title": "Field",
+            "type": "string",
+            "ecoscope:transform": [
+              {
+                "transformer": "EarthRangerEnumResolver",
+                "transformer_kws": {
+                  "type": "event_type_schema_choice_prop",
+                  "depends_on": "properties.event_type",
+                  "include_nested": true
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "event_type",
+          "field"
+        ]
+      },
+      "title": "Category",
+      "type": "object"
+    },
     "SpatialGrouper": {
       "properties": {
         "spatial_index_name": {
@@ -428,41 +473,6 @@
         "temporal_index"
       ],
       "title": "Time",
-      "type": "object"
-    },
-    "ValueGrouper": {
-      "properties": {
-        "index_name": {
-          "title": "Category",
-          "type": "string",
-          "oneOf": [
-            {
-              "const": "event_type",
-              "title": "Event Type"
-            },
-            {
-              "const": "event_category",
-              "title": "Event Category"
-            },
-            {
-              "const": "event_state",
-              "title": "Event State"
-            },
-            {
-              "const": "priority",
-              "title": "Priority"
-            },
-            {
-              "const": "reported_by",
-              "title": "Reported By"
-            }
-          ]
-        }
-      },
-      "required": [
-        "index_name"
-      ],
-      "title": "Category",
       "type": "object"
     }
   },
@@ -527,7 +537,6 @@
       "workflow_details",
       "er_client",
       "time_range",
-      "grouping_event_type",
       "groupers",
       "Events",
       "Attachments",

@@ -93,7 +93,7 @@ documents-only-en:
 group-by-form-field-pt:
   name: Iguaçu — Caça por estrutura observada
   description: >-
-    Hunting (caceria) events grouped by Event Type and the "Estruturas observadas: Estrutura de caça" field inside a repeating section. Each event goes under its first structure; events with none go in "Não definido".
+    Hunting (caceria) events grouped by Event Details: the "Estruturas observadas: Estrutura de caça" field inside a repeating section. Each event goes under Ameaças/Caça and its first structure; events with none go in "-".
   params:
     workflow_details:
       name: Anexo – Registro Fotográfico
@@ -109,12 +109,12 @@ group-by-form-field-pt:
         tzCode: America/Sao_Paulo
         name: America/Sao_Paulo
         utc: "-03:00"
-    grouping_event_type:
-      event_type: caceria
     groupers:
       groupers:
         - index_name: event_type
-        - index_name: tipo_de_registro.estrutura_de_caa
+        - index_name: event_details
+          event_type: caceria
+          field: tipo_de_registro.estrutura_de_caa
     event_filters:
       event_types: [caceria]
       link_to_patrol: false

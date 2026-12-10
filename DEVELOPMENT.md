@@ -12,7 +12,7 @@ get_events (time range, event types, states, with details)
   → download_event_files             attachments/<event_id>/01_<name>, 02_<name>, …
 get_patrol_links                     each event's patrol and leg (Link to Patrol)
   → build_photo_records              one row per file, sorted, photos numbered
-  → add_detail_field_columns         a column per Group by form field (topics.topic)
+  → add_detail_field_columns         event_detail column, scoped to each Event Details row's type
   → organize_attachment_folders      folder tree + event.txt → zip_attachment_folders
   → attachment_records.csv
   → add_temporal_index → split_groups (groupers; AllGrouper when none)
@@ -57,14 +57,16 @@ The Photographic Annex section shows only when File Types is empty or includes P
 
 ## Group by a form field
 
-`grouping_event_type` (`set_grouping_event_type`) is a single event-type dropdown that exists only for the form. Two `EarthRangerEnumResolver` transforms on `groupers.properties.groupers` hang off it: `spatial_feature_group` as before, and `event_type_schema_choice_prop` with `include_nested: true`. The server appends the picked type's choice and yes/no fields to the ValueGrouper Category `oneOf`, after the five fixed options. A field in a repeating section has the value `section.field` (`topics.topic`) and the label "Section: Field". The categorical workflow uses the same resolver.
+The Group by rows come from ext-wd's `set_event_detail_groupers`, whose Category row is `CategoryGrouper` (`_event_detail_groupers.py`), not the platform's `ValueGrouper`. Its `index_name` adds `event_details` ("Event Details") to three fixed options: Event Type, Event Category and Event State. Each row is titled "Group by", as in the platform's `set_groupers`, and neither the field nor the row has a description. An `if`/`then` on `index_name == event_details` adds two required properties, `event_type` and `field`. In `spec.yaml`, `$defs.CategoryGrouper.then.properties.event_type` resolves event types, and `...field` uses `event_type_schema_choice_prop` with `depends_on: properties.event_type` and `include_nested: true`; the resolver reads `event_type` from the same row. A field in a repeating section has the value `section.field` (`topics.topic`) and the label "Section: Field".
 
-At run time, `add_detail_field_columns` adds a records column for every ValueGrouper whose `index_name` isn't already a records column. It reads `events_category_display` (raw keys, before `process_events_details` maps keys to titles), resolves choice labels with `process_events_details(map_to_titles=False)`, takes the first entry of any list, and fills blanks and other event types with the translated "Not set". This happens before folders and `split_groups`, so both get the same value; without it, blanks show as `None` in views. After that, folders, views, titles and the CSV treat the field like any built-in grouper.
+Two tasks split the rows. `to_platform_groupers` turns every Event Details row into one `ValueGrouper("event_detail")`, for `split_groups` and the dashboard. `get_event_detail_fields` maps each row's event type to its field, and refuses two rows for one type.
+
+At run time, `add_detail_field_columns` adds the `event_detail` column. It reads `events_category_display` (raw keys, before `process_events_details` maps keys to titles), resolves choice labels with `process_events_details(map_to_titles=False)`, and takes the first entry of any list. Each record gets the field of its own event type; blanks and other types get `-`. `organize_attachment_folders` always writes `<category>/<type>/`, then the `event_detail` value for event types in the map only, then the other groupers in row order, then the patrol and the event.
 
 Limits:
 - the resolver lists fields of v2 event types only;
 - nested fields need an ecoscope-server with `include_nested` (compose #3343);
-- a resolver's `depends_on` takes one event type, so the picker is separate from the multi-select Event Types.
+- the lookup walkers follow `if`/`then`, `allOf`, `anyOf` and `oneOf`, not `dependencies`, so the conditional fields use `if`/`then`.
 
 ## Verified against ICMBio
 
@@ -85,7 +87,7 @@ Override `PARAM_FILE`, `OUTPUT_DIR`, etc. in `Makefile.local`.
 
 ## Releasing
 
-`spec.yaml` pins `ecoscope-workflows-ext-wd` `0.0.26` from `https://repo.prefix.dev/ecoscope-workflows-custom/`. To test unreleased ext-wd changes, point that requirement at the local build channel `file:///tmp/ecoscope-workflows-custom/release/artifacts/` and use `make recompile`; that target builds ext-wd from `../wd-partner-tasks` first. Then tag a new `wd-v*`, switch back to the published channel at that version, and recompile.
+`spec.yaml` pins `ecoscope-workflows-ext-wd` `0.0.29` from `https://repo.prefix.dev/ecoscope-workflows-custom/`. To test unreleased ext-wd changes, point that requirement at the local build channel `file:///tmp/ecoscope-workflows-custom/release/artifacts/` and use `make recompile`; that target builds ext-wd from `../wd-partner-tasks` first. Then tag a new `wd-v*`, switch back to the published channel at that version, and recompile.
 
 ## README diagrams
 
