@@ -87,7 +87,7 @@ Override `PARAM_FILE`, `OUTPUT_DIR`, etc. in `Makefile.local`.
 
 ## Releasing
 
-`spec.yaml` pins `ecoscope-workflows-ext-wd` `0.0.28` from `https://repo.prefix.dev/ecoscope-workflows-custom/`. To test unreleased ext-wd changes, point that requirement at the local build channel `file:///tmp/ecoscope-workflows-custom/release/artifacts/` and use `make recompile`; that target builds ext-wd from `../wd-partner-tasks` first. Then tag a new `wd-v*`, switch back to the published channel at that version, and recompile.
+`spec.yaml` pins `ecoscope-workflows-ext-wd` `0.0.29` from `https://repo.prefix.dev/ecoscope-workflows-custom/`. To test unreleased ext-wd changes, point that requirement at the local build channel `file:///tmp/ecoscope-workflows-custom/release/artifacts/` and use `make recompile`; that target builds ext-wd from `../wd-partner-tasks` first. Then tag a new `wd-v*`, switch back to the published channel at that version, and recompile.
 
 ## README diagrams
 
