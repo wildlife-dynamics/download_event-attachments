@@ -1,5 +1,53 @@
 id: event_attachments
 
+metadata:
+  name: Event Attachments
+  description: >-
+    Downloads the files attached to EarthRanger events over a chosen period (photos,
+    documents, audio and video), sorts them into shareable folders and a zip, and shows them
+    on a dashboard with one card per event. Events can be split by groupers, including a field
+    on an event type's form, and linked to patrols. An optional Word Photographic Annex
+    presents each event's photos as numbered figures.
+  maintainers:
+    - name: Zakariya Husayn
+      email: zakariya@wildlifedynamics.com
+      role: owner
+    - name: Yun Wu
+      email: yun@wildlifedynamics.com
+      role: reviewer
+  outputs:
+    - name: Event Attachments Dashboard
+      type: dashboard
+      description: >-
+        One card per event with its photos and details, a summary, and one view per group.
+      indicators:
+        - name: Event Attachments
+    - name: Attachments
+      type: file
+      description: >-
+        The files in a folder tree (one level per Group by row, then patrol and event), each
+        event folder with an event.txt of its details; zipped by default.
+      indicators:
+        - name: Event Attachments
+    - name: Attachment Records
+      type: file
+      description: >-
+        A CSV listing every file with its event, time, location and folder.
+      indicators:
+        - name: Event Attachments
+    - name: Photographic Annex
+      type: file
+      description: >-
+        An optional Word document per view, with each event's photos as numbered figures.
+      indicators:
+        - name: Event Attachments
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/download_event-attachments
+  documentation: https://github.com/wildlife-dynamics/download_event-attachments#readme
+  readme: README.md
+  keywords: [events, attachments, photos, earthranger, photographic-annex]
+  thumbnail: resources/thumbnail.png
+
 requirements:
   - name: ecoscope-platform
     version: ">=2.41.0,<3.0.0"
@@ -12,7 +60,7 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.34"
+    version: "0.0.36"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -109,12 +157,6 @@ rjsf-overrides:
         description: Name of the Word document, without the .docx extension.
         default: photographic_annex
         ecoscope:advanced: true
-      template_path:
-        type: string
-        title: Template
-        description: Path or URL of the Word (.docx) template used for the report layout.
-        default: "https://raw.githubusercontent.com/wildlife-dynamics/download_event-photos/main/resources/templates/photo_records_annex_template.docx"
-        ecoscope:advanced: true
     report_options.dependencies:
       enabled:
         oneOf:
@@ -138,11 +180,6 @@ rjsf-overrides:
                 type: string
                 title: Organization
                 description: Organization name shown on the cover page and page header.
-                default: ""
-              logo_path:
-                type: string
-                title: Logo
-                description: Path or URL of the logo shown on the cover page.
                 default: ""
               intro_text:
                 type: string
@@ -182,10 +219,8 @@ rjsf-overrides:
       - title
       - subtitle
       - organization
-      - logo_path
       - intro_text
       - filename
-      - template_path
     Attachments.attachment_options.oldest_first:
       ui:widget: select
     report_options.intro_text:
@@ -417,9 +452,19 @@ workflow:
   # A top-level task, not a task-group: dev/add_root_rules.py moves it under a
   # root if/then, and Ecoscope only unwraps task-groups it finds in properties,
   # so a hidden group would reach the run under its title and be rejected.
+  # The Word template ships with ext-wd (no template URL or download on ecoscope-web).
+  - id: annex_template
+    task: load_wd_file
+    partial:
+      filename: photo_records_annex_template.docx
+
   - name: Photographic Annex
     id: report_options
     task: set_report_options
+    # Fixed here, so the form has no Template or Logo field.
+    partial:
+      template_path: ${{ workflow.annex_template.return }}
+      logo_path: ""
 
 
   # Each event's patrol and leg; empty (no API call) when Link to Patrol is off.
@@ -534,7 +579,7 @@ workflow:
 
   # All report settings come from report_options; nothing is written when
   # the report is off or Photos isn't among the attachment types (the form
-  # can't hide the section: rjsf-overrides has no root-level if/then). The task strips file:// and downloads URL templates.
+  # can't hide the section: rjsf-overrides has no root-level if/then).
   - id: photo_records_report
     task: generate_photo_records_report
     skipif:

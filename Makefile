@@ -74,14 +74,14 @@ build: ## Build ext-wd conda artifact into local channel
 recompile: build ## Build ext, compile spec and update workflow env (faster)
 	@echo ""
 	@echo "$(VIOLET)➜ $(BOLD)Recompiling spec.yaml...$(RESET)"
-	@pixi run recompile-event-attachments
+	@pixi run recompile-etd
 	@echo ""
 	@echo "$(MINT_GREEN)✔ Recompile complete$(RESET)"
 
 compile: build ## Build ext, compile spec and install workflow env
 	@echo ""
 	@echo "$(VIOLET)➜ $(BOLD)Compiling spec.yaml...$(RESET)"
-	@pixi run compile-event-attachments
+	@pixi run compile-etd
 	@echo ""
 	@echo "$(MINT_GREEN)✔ Compile complete$(RESET)"
 

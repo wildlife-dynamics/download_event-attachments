@@ -28,7 +28,6 @@ iguacu-hunting-pt:
       enabled: true
       organization: Parque Nacional do Iguaçu – ICMBio
       filename: anexo_fotografico
-      template_path: "file:///workspace/resources/templates/photo_records_annex_template.docx"
 
 all-types-patrols-en:
   name: All event types, linked to patrols — English
@@ -88,7 +87,6 @@ documents-only-en:
       zip_folders: false
     report_options:
       enabled: true
-      template_path: "file:///workspace/resources/templates/photo_records_annex_template.docx"
 
 group-by-form-field-pt:
   name: Iguaçu — Caça por estrutura observada
