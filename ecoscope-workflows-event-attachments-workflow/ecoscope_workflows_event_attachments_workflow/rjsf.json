@@ -521,10 +521,8 @@
         "title",
         "subtitle",
         "organization",
-        "logo_path",
         "intro_text",
-        "filename",
-        "template_path"
+        "filename"
       ],
       "intro_text": {
         "ui:widget": "textarea",
@@ -589,13 +587,6 @@
             "description": "Name of the Word document, without the .docx extension.",
             "default": "photographic_annex",
             "ecoscope:advanced": true
-          },
-          "template_path": {
-            "type": "string",
-            "title": "Template",
-            "description": "Path or URL of the Word (.docx) template used for the report layout.",
-            "default": "https://raw.githubusercontent.com/wildlife-dynamics/download_event-photos/main/resources/templates/photo_records_annex_template.docx",
-            "ecoscope:advanced": true
           }
         },
         "type": "object",
@@ -633,12 +624,6 @@
                     "type": "string",
                     "title": "Organization",
                     "description": "Organization name shown on the cover page and page header.",
-                    "default": ""
-                  },
-                  "logo_path": {
-                    "type": "string",
-                    "title": "Logo",
-                    "description": "Path or URL of the logo shown on the cover page.",
                     "default": ""
                   },
                   "intro_text": {

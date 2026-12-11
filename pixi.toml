@@ -1,7 +1,6 @@
 [workspace]
 name = "event-attachments"
 channels = [
-  'file:///tmp/ecoscope-workflows-custom/release/artifacts/',
   'https://repo.prefix.dev/ecoscope-workflows/',
   'https://repo.prefix.dev/ecoscope-workflows-custom/',
   'conda-forge',
@@ -14,8 +13,8 @@ graphviz = "*"
 # 3.15 pulls ruamel.yaml back to 0.17, whose VERSION.yaml dump breaks wt-compiler.
 python = "3.14.*"
 
-[tasks.compile-event-attachments]
+[tasks.compile-etd]
 cmd = './dev/recompile.sh --install'
 
-[tasks.recompile-event-attachments]
+[tasks.recompile-etd]
 cmd = './dev/recompile.sh --update'

@@ -83,7 +83,7 @@ make open         # open the HTML outputs
 
 Override `PARAM_FILE`, `OUTPUT_DIR`, etc. in `Makefile.local`.
 
-`pixi run recompile-event-attachments` recompiles against the published packages with `--update`, which bumps `VERSION.yaml` (a new major version when the form changes, otherwise a minor one). `--install` resets it to 0.0.0, so use it only for a new workflow.
+`pixi run recompile-etd` recompiles against the published packages with `--update`, which bumps `VERSION.yaml` (a new major version when the form changes, otherwise a minor one). `--install` resets it to 0.0.0, so use it only for a new workflow.
 
 ## Releasing
 

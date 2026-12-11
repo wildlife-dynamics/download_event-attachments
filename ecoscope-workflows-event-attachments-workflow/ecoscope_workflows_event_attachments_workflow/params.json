@@ -281,22 +281,10 @@
           "title": "Intro Text",
           "type": "string"
         },
-        "logo_path": {
-          "default": "",
-          "description": "Path or URL of a cover logo.",
-          "title": "Logo Path",
-          "type": "string"
-        },
         "filename": {
           "default": "photo_records_annex",
           "description": "Report file name, without extension.",
           "title": "Filename",
-          "type": "string"
-        },
-        "template_path": {
-          "default": "",
-          "description": "Path or URL of the .docx template.",
-          "title": "Template Path",
           "type": "string"
         }
       },
@@ -505,9 +493,7 @@
         "organization",
         "subtitle",
         "intro_text",
-        "logo_path",
-        "filename",
-        "template_path"
+        "filename"
       ]
     },
     "ui:order": [

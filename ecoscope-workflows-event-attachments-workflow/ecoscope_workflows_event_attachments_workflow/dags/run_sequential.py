@@ -91,6 +91,7 @@ from ecoscope_workflows_ext_wd.tasks import keep_widgets as keep_widgets
 from ecoscope_workflows_ext_wd.tasks import (
     list_view_attachments as list_view_attachments,
 )
+from ecoscope_workflows_ext_wd.tasks import load_wd_file as load_wd_file
 from ecoscope_workflows_ext_wd.tasks import (
     organize_attachment_folders as organize_attachment_folders,
 )
@@ -703,6 +704,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    annex_template = (
+        task(load_wd_file)
+        .validate()
+        .set_task_instance_id("annex_template")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            filename="photo_records_annex_template.docx",
+            **(params.get("annex_template") or {}),
+        )
+        .call()
+    )
+
     report_options = (
         task(set_report_options)
         .validate()
@@ -716,7 +737,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("report_options") or {}))
+        .partial(
+            template_path=annex_template,
+            logo_path="",
+            **(params.get("report_options") or {}),
+        )
         .call()
     )
 
