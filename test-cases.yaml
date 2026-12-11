@@ -1,24 +1,24 @@
-iguacu-hunting-pt:
-  name: Iguaçu — Caça, maio e junho de 2026
+wildlife-sighting-pt:
+  name: Wildlife sightings — Portuguese, with annex
   description: >-
-    Hunting (caceria) events at Parque Nacional do Iguaçu, Portuguese labels, newest first, with the Photographic Annex — the period covered by ICMBio's Anexo Fotográfico SMART.
+    Wildlife sighting events, Portuguese labels, newest first, with the Photographic Annex.
   params:
     workflow_details:
       name: Anexo – Registro Fotográfico
       description: ""
     er_client:
       data_source:
-        name: parnaiguacu
+        name: mep_dev
     time_range:
-      since: "2026-05-01T03:00:00.000Z"
-      until: "2026-07-01T03:00:00.000Z"
+      since: "2026-06-01T00:00:00.000Z"
+      until: "2026-07-01T00:00:00.000Z"
       timezone:
-        label: "UTC-03:00"
-        tzCode: America/Sao_Paulo
-        name: America/Sao_Paulo
-        utc: "-03:00"
+        label: "UTC+03:00"
+        tzCode: Africa/Nairobi
+        name: Africa/Nairobi
+        utc: "+03:00"
     event_filters:
-      event_types: [caceria]
+      event_types: [wildlife_sighting_rep]
       link_to_patrol: false
     attachment_options:
       language: pt
@@ -26,28 +26,28 @@ iguacu-hunting-pt:
       include_details: true
     report_options:
       enabled: true
-      organization: Parque Nacional do Iguaçu – ICMBio
+      organization: Example Conservancy
       filename: anexo_fotografico
 
 all-types-patrols-en:
   name: All event types, linked to patrols — English
   description: >-
-    Every event type and attachment type in June 2026, English labels, oldest first, grouped by patrol and leg, no Word document.
+    Every event type and attachment type, English labels, oldest first, grouped by patrol and leg, no Word document.
   params:
     workflow_details:
       name: Event Attachments
       description: ""
     er_client:
       data_source:
-        name: parnaiguacu
+        name: mep_dev
     time_range:
-      since: "2026-06-01T03:00:00.000Z"
-      until: "2026-07-01T03:00:00.000Z"
+      since: "2026-06-01T00:00:00.000Z"
+      until: "2026-07-01T00:00:00.000Z"
       timezone:
-        label: "UTC-03:00"
-        tzCode: America/Sao_Paulo
-        name: America/Sao_Paulo
-        utc: "-03:00"
+        label: "UTC+03:00"
+        tzCode: Africa/Nairobi
+        name: Africa/Nairobi
+        utc: "+03:00"
     event_filters:
       event_types: []
       link_to_patrol: true
@@ -69,15 +69,15 @@ documents-only-en:
       description: ""
     er_client:
       data_source:
-        name: parnaiguacu
+        name: mep_dev
     time_range:
-      since: "2026-06-01T03:00:00.000Z"
-      until: "2026-07-01T03:00:00.000Z"
+      since: "2026-06-01T00:00:00.000Z"
+      until: "2026-07-01T00:00:00.000Z"
       timezone:
-        label: "UTC-03:00"
-        tzCode: America/Sao_Paulo
-        name: America/Sao_Paulo
-        utc: "-03:00"
+        label: "UTC+03:00"
+        tzCode: Africa/Nairobi
+        name: Africa/Nairobi
+        utc: "+03:00"
     event_filters:
       event_types: []
       link_to_patrol: false
@@ -89,32 +89,32 @@ documents-only-en:
       enabled: true
 
 group-by-form-field-pt:
-  name: Iguaçu — Caça por estrutura observada
+  name: Wildlife sightings by species — Portuguese
   description: >-
-    Hunting (caceria) events grouped by Event Details: the "Estruturas observadas: Estrutura de caça" field inside a repeating section. Each event goes under Ameaças/Caça and its first structure; events with none go in "-".
+    Wildlife sighting events grouped by Event Type and an Event Details field (species).
   params:
     workflow_details:
       name: Anexo – Registro Fotográfico
       description: ""
     er_client:
       data_source:
-        name: parnaiguacu
+        name: mep_dev
     time_range:
-      since: "2026-05-01T03:00:00.000Z"
-      until: "2026-07-01T03:00:00.000Z"
+      since: "2026-06-01T00:00:00.000Z"
+      until: "2026-07-01T00:00:00.000Z"
       timezone:
-        label: "UTC-03:00"
-        tzCode: America/Sao_Paulo
-        name: America/Sao_Paulo
-        utc: "-03:00"
+        label: "UTC+03:00"
+        tzCode: Africa/Nairobi
+        name: Africa/Nairobi
+        utc: "+03:00"
     groupers:
       groupers:
         - index_name: event_type
         - index_name: event_details
-          event_type: caceria
-          field: tipo_de_registro.estrutura_de_caa
+          event_type: wildlife_sighting_rep
+          field: wildlifesightingrep_species
     event_filters:
-      event_types: [caceria]
+      event_types: [wildlife_sighting_rep]
       link_to_patrol: false
     attachment_options:
       language: pt
