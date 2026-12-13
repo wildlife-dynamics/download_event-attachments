@@ -140,55 +140,46 @@ rjsf-overrides:
     Attachments.properties.attachment_options.properties.include_details.description: ""
     Attachments.properties.attachment_options.properties.include_details.ecoscope:advanced: true
 
-    # The switch and the advanced file settings are plain fields; everything
-    # else lives in the "on" branch, so it shows only when the report is ticked.
     report_options.description: >-
       Create a Word document with each event's photos. One document is
       created for each dashboard view. Only available when Photos is selected
       under Attachments, or when no attachment type is selected.
     report_options.required: []
-    # The "on" fields live in dependencies, which additionalProperties doesn't count.
-    report_options.additionalProperties: true
     report_options.properties:
       enabled:
         type: boolean
         title: Generate Word Document
         default: false
+      title:
+        type: string
+        title: Report Title
+        description: Title shown on the cover page. Leave empty to use the default title for the selected language.
+        default: ""
+        ecoscope:advanced: true
+      subtitle:
+        type: string
+        title: Subtitle
+        description: Subtitle shown below the title. Leave empty to show the group and reporting period.
+        default: ""
+        ecoscope:advanced: true
+      organization:
+        type: string
+        title: Organization
+        description: Organization name shown on the cover page and page header.
+        default: ""
+        ecoscope:advanced: true
+      intro_text:
+        type: string
+        title: Introduction
+        description: Introductory paragraph shown on the cover page. Leave empty to use the default text for the selected language.
+        default: ""
+        ecoscope:advanced: true
       filename:
         type: string
         title: File Name
         description: Name of the Word document, without the .docx extension.
         default: photographic_annex
         ecoscope:advanced: true
-    report_options.dependencies:
-      enabled:
-        oneOf:
-          - properties:
-              enabled:
-                const: false
-          - properties:
-              enabled:
-                const: true
-              title:
-                type: string
-                title: Report Title
-                description: Title shown on the cover page. Leave empty to use the default title for the selected language.
-                default: ""
-              subtitle:
-                type: string
-                title: Subtitle
-                description: Subtitle shown below the title. Leave empty to show the group and reporting period.
-                default: ""
-              organization:
-                type: string
-                title: Organization
-                description: Organization name shown on the cover page and page header.
-                default: ""
-              intro_text:
-                type: string
-                title: Introduction
-                description: Introductory paragraph shown on the cover page. Leave empty to use the default text for the selected language.
-                default: ""
 
   $defs:
     # Category → Event Details: Event Type, then that type's form fields (nested ones as
