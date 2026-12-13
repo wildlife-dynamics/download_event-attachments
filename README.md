@@ -30,14 +30,12 @@ Open the workflow in Ecoscope and fill in the config page from top to bottom. On
    - **Sort Order** *(advanced)*: **Ascending** (default) puts the oldest event first, as Record 01. **Descending** puts the newest first.
    - **Include Event Details** *(advanced)*: on by default. Lists the filled-in fields of each event's form.
    - **Create Zip File** *(advanced)*: on by default. Adds `attachments.zip` to the Files tab. Off lists each file in the Files tab instead.
-7. **Photographic Annex:** tick **Generate Word Document** to create the annex. It shows only when File Types is empty or includes Photos. Ticking it opens:
-   - **Report Title:** the cover title. Empty uses the default title for the language.
-   - **Subtitle:** empty shows the group and the period.
-   - **Organization:** shown on the cover and in the page header.
-   - **Logo:** a path or URL to the logo for the cover.
-   - **Introduction:** the cover paragraph. Empty uses the default text for the language.
+7. **Photographic Annex:** tick **Generate Word Document** to create the annex. The document is written only when File Types is empty or includes Photos.
+   - **Report Title** *(advanced)*: the cover title. Empty uses the default title for the language.
+   - **Subtitle** *(advanced)*: empty shows the group and the period.
+   - **Organization** *(advanced)*: shown on the cover and in the page header.
+   - **Introduction** *(advanced)*: the cover paragraph. Empty uses the default text for the language.
    - **File Name** *(advanced)*: `photographic_annex` by default, without `.docx`.
-   - **Template** *(advanced)*: a path or URL to the Word template. The default is this repository's. See [Can the Word document look different?](#can-the-word-document-look-different)
 8. Press **Run**.
 
 ### What it reads from EarthRanger
@@ -191,7 +189,7 @@ All in the **Files** tab:
 
 ## Common questions
 
-**The Photographic Annex section is missing.**
+**Generate Word Document is ticked but there is no Word document.**
 File Types doesn't include Photos. Add Photos, or leave File Types empty.
 
 **The dashboard has no views and there is no Word document.**
@@ -216,7 +214,7 @@ Choose **Event Details** in the Category row, then the event type; the Field lis
 Originals are downloaded by default. Choose **Large** or **Extra Large** under Photo Size for a faster run; the Word document looks the same with Extra Large. Leave Video out of File Types unless you need it.
 
 **Can the Word document look different?** <a id="can-the-word-document-look-different"></a>
-Yes. The layout is a Word file, [`photo_records_annex_template.docx`](resources/templates/photo_records_annex_template.docx). Edit it in Word, keep the `{{ }}` and `{% %}` tags, and point **Template** at your copy, or ask the Ecoscope team for changes.
+Yes. The layout is a Word file, [`photo_records_annex_template.docx`](resources/templates/photo_records_annex_template.docx). The form has no Template field, so ask the Ecoscope team for changes.
 
 ---
 

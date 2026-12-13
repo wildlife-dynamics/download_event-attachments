@@ -296,12 +296,40 @@
       }
     },
     "report_options": {
-      "additionalProperties": true,
+      "additionalProperties": false,
       "properties": {
         "enabled": {
           "type": "boolean",
           "title": "Generate Word Document",
           "default": false
+        },
+        "title": {
+          "type": "string",
+          "title": "Report Title",
+          "description": "Title shown on the cover page. Leave empty to use the default title for the selected language.",
+          "default": "",
+          "ecoscope:advanced": true
+        },
+        "subtitle": {
+          "type": "string",
+          "title": "Subtitle",
+          "description": "Subtitle shown below the title. Leave empty to show the group and reporting period.",
+          "default": "",
+          "ecoscope:advanced": true
+        },
+        "organization": {
+          "type": "string",
+          "title": "Organization",
+          "description": "Organization name shown on the cover page and page header.",
+          "default": "",
+          "ecoscope:advanced": true
+        },
+        "intro_text": {
+          "type": "string",
+          "title": "Introduction",
+          "description": "Introductory paragraph shown on the cover page. Leave empty to use the default text for the selected language.",
+          "default": "",
+          "ecoscope:advanced": true
         },
         "filename": {
           "type": "string",
@@ -314,51 +342,7 @@
       "type": "object",
       "required": [],
       "title": "Photographic Annex",
-      "description": "Create a Word document with each event's photos. One document is created for each dashboard view. Only available when Photos is selected under Attachments, or when no attachment type is selected.",
-      "dependencies": {
-        "enabled": {
-          "oneOf": [
-            {
-              "properties": {
-                "enabled": {
-                  "const": false
-                }
-              }
-            },
-            {
-              "properties": {
-                "enabled": {
-                  "const": true
-                },
-                "title": {
-                  "type": "string",
-                  "title": "Report Title",
-                  "description": "Title shown on the cover page. Leave empty to use the default title for the selected language.",
-                  "default": ""
-                },
-                "subtitle": {
-                  "type": "string",
-                  "title": "Subtitle",
-                  "description": "Subtitle shown below the title. Leave empty to show the group and reporting period.",
-                  "default": ""
-                },
-                "organization": {
-                  "type": "string",
-                  "title": "Organization",
-                  "description": "Organization name shown on the cover page and page header.",
-                  "default": ""
-                },
-                "intro_text": {
-                  "type": "string",
-                  "title": "Introduction",
-                  "description": "Introductory paragraph shown on the cover page. Leave empty to use the default text for the selected language.",
-                  "default": ""
-                }
-              }
-            }
-          ]
-        }
-      }
+      "description": "Create a Word document with each event's photos. One document is created for each dashboard view. Only available when Photos is selected under Attachments, or when no attachment type is selected."
     }
   },
   "$defs": {
