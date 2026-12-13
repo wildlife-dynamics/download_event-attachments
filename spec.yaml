@@ -60,7 +60,7 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.36"
+    version: "0.0.37"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -779,6 +779,7 @@ workflow:
         - never
     partial:
       zipped: ${{ workflow.zip_folders.return }}
+      output_dir: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
     map:
       argnames: [composite_filter, records]
       argvalues: ${{ workflow.records_by_view.return }}

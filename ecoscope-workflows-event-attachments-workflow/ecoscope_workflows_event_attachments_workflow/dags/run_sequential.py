@@ -1271,7 +1271,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(zipped=zip_folders, **(params.get("view_attachments") or {}))
+        .partial(
+            zipped=zip_folders,
+            output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            **(params.get("view_attachments") or {}),
+        )
         .map(argnames=["composite_filter", "records"], argvalues=records_by_view)
     )
 
