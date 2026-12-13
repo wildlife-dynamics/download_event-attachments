@@ -144,8 +144,11 @@ rjsf-overrides:
     # else lives in the "on" branch, so it shows only when the report is ticked.
     report_options.description: >-
       Create a Word document with each event's photos. One document is
-      created for each dashboard view.
+      created for each dashboard view. Only available when Photos is selected
+      under Attachments, or when no attachment type is selected.
     report_options.required: []
+    # The "on" fields live in dependencies, which additionalProperties doesn't count.
+    report_options.additionalProperties: true
     report_options.properties:
       enabled:
         type: boolean
@@ -449,9 +452,6 @@ workflow:
           attachments_subdir: attachments
           max_workers: 8
 
-  # A top-level task, not a task-group: dev/add_root_rules.py moves it under a
-  # root if/then, and Ecoscope only unwraps task-groups it finds in properties,
-  # so a hidden group would reach the run under its title and be rejected.
   # The Word template ships with ext-wd (no template URL or download on ecoscope-web).
   - id: annex_template
     task: load_wd_file

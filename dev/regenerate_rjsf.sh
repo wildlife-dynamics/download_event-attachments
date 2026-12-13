@@ -100,6 +100,3 @@ out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(result, indent=2) + '\n')
 print('written:', out)
 "
-
-# shortcut: until wt-compiler emits root rules (see the script)
-python3 dev/add_root_rules.py "${GENERATED_DIR}/ecoscope_workflows_event_attachments_workflow/rjsf.json"

@@ -254,11 +254,11 @@
                 },
                 {
                   "const": "pt",
-                  "title": "Português"
+                  "title": "Portugu\u00eas"
                 },
                 {
                   "const": "es",
-                  "title": "Español"
+                  "title": "Espa\u00f1ol"
                 }
               ],
               "title": "Language",
@@ -292,6 +292,71 @@
           "type": "object",
           "required": [],
           "title": ""
+        }
+      }
+    },
+    "report_options": {
+      "additionalProperties": true,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "title": "Generate Word Document",
+          "default": false
+        },
+        "filename": {
+          "type": "string",
+          "title": "File Name",
+          "description": "Name of the Word document, without the .docx extension.",
+          "default": "photographic_annex",
+          "ecoscope:advanced": true
+        }
+      },
+      "type": "object",
+      "required": [],
+      "title": "Photographic Annex",
+      "description": "Create a Word document with each event's photos. One document is created for each dashboard view. Only available when Photos is selected under Attachments, or when no attachment type is selected.",
+      "dependencies": {
+        "enabled": {
+          "oneOf": [
+            {
+              "properties": {
+                "enabled": {
+                  "const": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "enabled": {
+                  "const": true
+                },
+                "title": {
+                  "type": "string",
+                  "title": "Report Title",
+                  "description": "Title shown on the cover page. Leave empty to use the default title for the selected language.",
+                  "default": ""
+                },
+                "subtitle": {
+                  "type": "string",
+                  "title": "Subtitle",
+                  "description": "Subtitle shown below the title. Leave empty to show the group and reporting period.",
+                  "default": ""
+                },
+                "organization": {
+                  "type": "string",
+                  "title": "Organization",
+                  "description": "Organization name shown on the cover page and page header.",
+                  "default": ""
+                },
+                "intro_text": {
+                  "type": "string",
+                  "title": "Introduction",
+                  "description": "Introductory paragraph shown on the cover page. Leave empty to use the default text for the selected language.",
+                  "default": ""
+                }
+              }
+            }
+          ]
         }
       }
     }
@@ -541,103 +606,5 @@
       "report_options"
     ]
   },
-  "additionalProperties": false,
-  "if": {
-    "properties": {
-      "Attachments": {
-        "properties": {
-          "attachment_options": {
-            "properties": {
-              "file_types": {
-                "anyOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "type": "array",
-                    "maxItems": 0
-                  },
-                  {
-                    "type": "array",
-                    "contains": {
-                      "const": "image"
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    }
-  },
-  "then": {
-    "properties": {
-      "report_options": {
-        "additionalProperties": false,
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "title": "Generate Word Document",
-            "default": false
-          },
-          "filename": {
-            "type": "string",
-            "title": "File Name",
-            "description": "Name of the Word document, without the .docx extension.",
-            "default": "photographic_annex",
-            "ecoscope:advanced": true
-          }
-        },
-        "type": "object",
-        "required": [],
-        "title": "Photographic Annex",
-        "description": "Create a Word document with each event's photos. One document is created for each dashboard view.",
-        "dependencies": {
-          "enabled": {
-            "oneOf": [
-              {
-                "properties": {
-                  "enabled": {
-                    "const": false
-                  }
-                }
-              },
-              {
-                "properties": {
-                  "enabled": {
-                    "const": true
-                  },
-                  "title": {
-                    "type": "string",
-                    "title": "Report Title",
-                    "description": "Title shown on the cover page. Leave empty to use the default title for the selected language.",
-                    "default": ""
-                  },
-                  "subtitle": {
-                    "type": "string",
-                    "title": "Subtitle",
-                    "description": "Subtitle shown below the title. Leave empty to show the group and reporting period.",
-                    "default": ""
-                  },
-                  "organization": {
-                    "type": "string",
-                    "title": "Organization",
-                    "description": "Organization name shown on the cover page and page header.",
-                    "default": ""
-                  },
-                  "intro_text": {
-                    "type": "string",
-                    "title": "Introduction",
-                    "description": "Introductory paragraph shown on the cover page. Leave empty to use the default text for the selected language.",
-                    "default": ""
-                  }
-                }
-              }
-            ]
-          }
-        }
-      }
-    }
-  }
+  "additionalProperties": false
 }

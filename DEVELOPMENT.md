@@ -49,7 +49,7 @@ Since ecoscope-desktop `3bb4587d`, a file appears in a run's **Files** tab only 
 
 ### The form
 
-The Photographic Annex section shows only when File Types is empty or includes Photos. wt-compiler can't emit form-root rules yet, so `dev/add_root_rules.py` adds that rule to the compiled `rjsf.json` after every compile (`dev/recompile.sh` runs it).
+The Photographic Annex section always shows: wt-compiler can't emit form-root show/hide rules yet. The run writes no document when Photos isn't among the File Types. Once the compiler supports root rules, the section can show only when File Types is empty or includes Photos.
 
 ### The Word template
 
