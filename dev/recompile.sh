@@ -16,6 +16,3 @@ wt-compiler compile --spec spec.yaml \
 --clobber ${flags}"
 
 $command || exit $?
-
-# shortcut: until wt-compiler emits root rules (see the script)
-python3 dev/add_root_rules.py ecoscope-workflows-event-attachments-workflow/ecoscope_workflows_event_attachments_workflow/rjsf.json
