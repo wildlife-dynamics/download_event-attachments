@@ -62,6 +62,7 @@ from ecoscope_workflows_ext_wd.tasks import (
 )
 from ecoscope_workflows_ext_wd.tasks import build_photo_records as build_photo_records
 from ecoscope_workflows_ext_wd.tasks import download_event_files as download_event_files
+from ecoscope_workflows_ext_wd.tasks import export_photo_records as export_photo_records
 from ecoscope_workflows_ext_wd.tasks import (
     format_photo_records_table as format_photo_records_table,
 )
@@ -859,6 +860,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    records_for_csv = (
+        task(export_photo_records)
+        .validate()
+        .set_task_instance_id("records_for_csv")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(records=records_in_folders, **(params.get("records_for_csv") or {}))
+        .call()
+    )
+
     persist_photo_records = (
         task(persist_df)
         .validate()
@@ -873,7 +890,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=records_in_folders,
+            df=records_for_csv,
             filetype="csv",
             filename="attachment_records",
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],

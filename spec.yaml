@@ -60,7 +60,7 @@ requirements:
     channel: conda-forge
 
   - name: ecoscope-workflows-ext-wd
-    version: "0.0.39"
+    version: "0.0.40"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -524,10 +524,19 @@ workflow:
       enabled: ${{ workflow.zip_folders.return }}
       attachments_subdir: attachments
 
+  # The CSV's file_path as <folder>/<filename>, the path in the results and the zip.
+  - id: records_for_csv
+    task: export_photo_records
+    skipif:
+      conditions:
+        - never
+    partial:
+      records: ${{ workflow.records_in_folders.return }}
+
   - id: persist_photo_records
     task: persist_df
     partial:
-      df: ${{ workflow.records_in_folders.return }}
+      df: ${{ workflow.records_for_csv.return }}
       filetype: csv
       filename: attachment_records
       root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
