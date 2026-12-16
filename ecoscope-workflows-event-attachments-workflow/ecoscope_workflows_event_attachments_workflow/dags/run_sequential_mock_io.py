@@ -157,7 +157,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -165,6 +164,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -174,7 +174,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_client")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -182,6 +181,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_client") or {}))
         .call()
     )
@@ -191,7 +191,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -199,6 +198,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_format="%d %b %Y %H:%M:%S %Z", **(params.get("time_range") or {}))
         .call()
     )
@@ -208,7 +208,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("get_timezone")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -216,6 +215,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(time_range=time_range, **(params.get("get_timezone") or {}))
         .call()
     )
@@ -225,7 +225,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -233,6 +232,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("groupers") or {}))
         .call()
     )
@@ -242,7 +242,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("event_detail_columns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -250,6 +249,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             groupers=groupers,
             client=er_client,
@@ -263,7 +263,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("platform_groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -271,6 +270,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             groupers=groupers,
             event_detail_columns=event_detail_columns,
@@ -279,12 +279,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del groupers
+
     spatial_group_names = (
         task(extract_spatial_grouper_feature_group_names)
         .validate()
         .set_task_instance_id("spatial_group_names")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -292,6 +293,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             groupers=platform_groupers, **(params.get("spatial_group_names") or {})
         )
@@ -303,7 +305,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("spatial_feature_groups")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -311,16 +312,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(client=er_client, **(params.get("spatial_feature_groups") or {}))
         .map(argnames=["spatial_features_group_name"], argvalues=spatial_group_names)
     )
+
+    del spatial_group_names
 
     resolved_groupers = (
         task(resolve_spatial_feature_groups_for_spatial_groupers)
         .validate()
         .set_task_instance_id("resolved_groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -328,6 +331,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             groupers=platform_groupers,
             spatial_feature_groups=spatial_feature_groups,
@@ -336,12 +340,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del platform_groupers, spatial_feature_groups
+
     event_filters = (
         task(set_event_filters)
         .validate()
         .set_task_instance_id("event_filters")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -349,6 +354,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("event_filters") or {}))
         .call()
     )
@@ -358,7 +364,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("filter_event_types")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -366,6 +371,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(filters=event_filters, **(params.get("filter_event_types") or {}))
         .call()
     )
@@ -375,7 +381,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("filter_event_states")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -383,6 +388,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(filters=event_filters, **(params.get("filter_event_states") or {}))
         .call()
     )
@@ -392,7 +398,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("link_to_patrol")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -400,16 +405,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(filters=event_filters, **(params.get("link_to_patrol") or {}))
         .call()
     )
+
+    del event_filters
 
     events = (
         task(get_events)
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("events")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -417,6 +424,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client,
             time_range=time_range,
@@ -447,12 +455,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del filter_event_types, filter_event_states
+
     events_local_time = (
         task(convert_values_to_timezone)
         .validate()
         .set_task_instance_id("events_local_time")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -460,6 +469,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events,
             timezone=get_timezone,
@@ -469,12 +479,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del get_timezone, events
+
     events_type_display = (
         task(get_event_type_display_names_from_events)
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("events_type_display")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -482,6 +493,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client,
             events_gdf=events_local_time,
@@ -491,12 +503,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del events_local_time
+
     events_category_display = (
         task(add_event_category_display)
         .validate()
         .set_task_instance_id("events_category_display")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -504,6 +517,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client,
             df=events_type_display,
@@ -512,12 +526,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del events_type_display
+
     events_resolved = (
         task(process_events_details)
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("events_resolved")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -525,6 +540,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=events_category_display,
             client=er_client,
@@ -540,7 +556,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("events_located")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -548,6 +563,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             gdf=events_resolved,
             groupers=resolved_groupers,
@@ -556,12 +572,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del events_resolved
+
     attachment_options = (
         task(set_attachment_options)
         .validate()
         .set_task_instance_id("attachment_options")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -569,6 +586,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("attachment_options") or {}))
         .call()
     )
@@ -578,7 +596,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("file_types")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -586,6 +603,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("file_types") or {}))
         .call()
     )
@@ -595,7 +613,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("include_photos")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -603,6 +620,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("include_photos") or {}))
         .call()
     )
@@ -612,7 +630,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("photo_size")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -620,6 +637,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("photo_size") or {}))
         .call()
     )
@@ -629,7 +647,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("zip_folders")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -637,6 +654,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("zip_folders") or {}))
         .call()
     )
@@ -646,7 +664,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("thumbnail_size")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -654,6 +671,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("thumbnail_size") or {}))
         .call()
     )
@@ -663,7 +681,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("language")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -671,6 +688,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("language") or {}))
         .call()
     )
@@ -680,7 +698,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("oldest_first")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -688,6 +705,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("oldest_first") or {}))
         .call()
     )
@@ -697,7 +715,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("include_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -705,16 +722,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(options=attachment_options, **(params.get("include_details") or {}))
         .call()
     )
+
+    del attachment_options
 
     download_files = (
         task(download_event_files)
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("download_files")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -722,6 +741,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client,
             events=events_located,
@@ -736,12 +756,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del file_types, photo_size
+
     annex_template = (
         task(load_wd_file)
         .validate()
         .set_task_instance_id("annex_template")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -749,6 +770,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             filename="photo_records_annex_template.docx",
             **(params.get("annex_template") or {}),
@@ -761,7 +783,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("report_options")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -769,6 +790,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             template_path=annex_template,
             logo_path="",
@@ -777,18 +799,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del annex_template
+
     patrol_links = (
         task(get_patrol_links)
         # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
         .set_task_instance_id("patrol_links")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client,
             time_range=time_range,
@@ -798,18 +822,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del link_to_patrol
+
     photo_records = (
         task(build_photo_records)
         .validate()
         .set_task_instance_id("photo_records")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             events=events_located,
             attachment_paths=download_files,
@@ -822,18 +848,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del events_located, oldest_first, download_files, patrol_links
+
     records_with_fields = (
         task(add_detail_field_columns)
         .validate()
         .set_task_instance_id("records_with_fields")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             records=photo_records,
             events=events_category_display,
@@ -845,18 +873,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del er_client, events_category_display, photo_records
+
     records_in_folders = (
         task(organize_attachment_folders)
         .validate()
         .set_task_instance_id("records_in_folders")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             records=records_with_fields,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
@@ -869,18 +899,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del event_detail_columns, records_with_fields
+
     attachments_zip = (
         task(zip_attachment_folders)
         .validate()
         .set_task_instance_id("attachments_zip")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             records=records_in_folders,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
@@ -896,13 +928,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("records_for_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(records=records_in_folders, **(params.get("records_for_csv") or {}))
         .call()
     )
@@ -912,7 +944,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("persist_photo_records")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -920,6 +951,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=records_for_csv,
             filetype="csv",
@@ -932,18 +964,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del records_for_csv
+
     records_indexed = (
         task(add_temporal_index)
         .validate()
         .set_task_instance_id("records_indexed")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=records_in_folders,
             time_col="time",
@@ -955,18 +989,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del records_in_folders
+
     records_split = (
         task(split_groups)
         .validate()
         .set_task_instance_id("records_split")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=records_indexed,
             groupers=resolved_groupers,
@@ -975,34 +1011,38 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del records_indexed
+
     records_by_view = (
         task(renumber_photo_records)
         .validate()
         .set_task_instance_id("records_by_view")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("records_by_view") or {}))
         .mapvalues(argnames=["records"], argvalues=records_split)
     )
+
+    del records_split
 
     photo_records_report = (
         task(generate_photo_records_report)
         .validate()
         .set_task_instance_id("photo_records_report")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             time_range=time_range,
@@ -1015,18 +1055,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .map(argnames=["composite_filter", "records"], argvalues=records_by_view)
     )
 
+    del report_options
+
     total_attachments = (
         task(dataframe_count)
         .validate()
         .set_task_instance_id("total_attachments")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("total_attachments") or {}))
         .mapvalues(argnames=["df"], argvalues=records_by_view)
     )
@@ -1036,13 +1078,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("total_attachments_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Attachments",
             decimal_places=0,
@@ -1051,18 +1093,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .map(argnames=["view", "data"], argvalues=total_attachments)
     )
 
+    del total_attachments
+
     total_attachments_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("total_attachments_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=total_attachments_widget,
             **(params.get("total_attachments_merged") or {}),
@@ -1070,18 +1114,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del total_attachments_widget
+
     total_photos = (
         task(dataframe_column_nunique)
         .validate()
         .set_task_instance_id("total_photos")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(column_name="figure_no", **(params.get("total_photos") or {}))
         .mapvalues(argnames=["df"], argvalues=records_by_view)
     )
@@ -1091,13 +1137,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("total_photos_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Photos",
             decimal_places=0,
@@ -1106,36 +1152,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .map(argnames=["view", "data"], argvalues=total_photos)
     )
 
+    del total_photos
+
     total_photos_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("total_photos_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=total_photos_widget, **(params.get("total_photos_merged") or {})
         )
         .call()
     )
 
+    del total_photos_widget
+
     total_photos_card = (
         task(keep_widgets)
         .validate()
         .set_task_instance_id("total_photos_card")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=total_photos_merged,
             keep=include_photos,
@@ -1144,18 +1194,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del total_photos_merged
+
     total_events = (
         task(dataframe_column_nunique)
         .validate()
         .set_task_instance_id("total_events")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(column_name="event_id", **(params.get("total_events") or {}))
         .mapvalues(argnames=["df"], argvalues=records_by_view)
     )
@@ -1165,13 +1217,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("total_events_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Events with Attachments",
             decimal_places=0,
@@ -1180,36 +1232,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .map(argnames=["view", "data"], argvalues=total_events)
     )
 
+    del total_events
+
     total_events_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("total_events_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=total_events_widget, **(params.get("total_events_merged") or {})
         )
         .call()
     )
 
+    del total_events_widget
+
     photo_records_html = (
         task(format_photo_records_table)
         .validate()
         .set_task_instance_id("photo_records_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             language=language,
             include_details=include_details,
@@ -1220,18 +1276,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["records"], argvalues=records_by_view)
     )
 
+    del include_photos, thumbnail_size, language, include_details
+
     persist_photo_records_html = (
         task(persist_text)
         .validate()
         .set_task_instance_id("persist_photo_records_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             **(params.get("persist_photo_records_html") or {}),
@@ -1239,86 +1297,96 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["text"], argvalues=photo_records_html)
     )
 
+    del photo_records_html
+
     photo_records_widget = (
         task(create_plot_widget_single_view)
         .validate()
         .set_task_instance_id("photo_records_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             title="Attachment Records", **(params.get("photo_records_widget") or {})
         )
         .map(argnames=["view", "data"], argvalues=persist_photo_records_html)
     )
 
+    del persist_photo_records_html
+
     photo_records_merged = (
         task(merge_widget_views)
         .validate()
         .set_task_instance_id("photo_records_merged")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             widgets=photo_records_widget, **(params.get("photo_records_merged") or {})
         )
         .call()
     )
 
+    del photo_records_widget
+
     report_file_views = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("report_file_views")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("report_file_views") or {}))
         .map(argnames=["view", "files"], argvalues=photo_records_report)
     )
+
+    del photo_records_report
 
     zip_file_view = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("zip_file_view")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(files=attachments_zip, **(params.get("zip_file_view") or {}))
         .call()
     )
+
+    del attachments_zip
 
     view_attachments = (
         task(list_view_attachments)
         .validate()
         .set_task_instance_id("view_attachments")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             zipped=zip_folders,
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
@@ -1327,44 +1395,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .map(argnames=["composite_filter", "records"], argvalues=records_by_view)
     )
 
+    del zip_folders, records_by_view
+
     attachment_file_views = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("attachment_file_views")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("attachment_file_views") or {}))
         .map(argnames=["view", "files"], argvalues=view_attachments)
     )
+
+    del view_attachments
 
     csv_file_view = (
         task(create_files_single_view)
         .validate()
         .set_task_instance_id("csv_file_view")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(files=persist_photo_records, **(params.get("csv_file_view") or {}))
         .call()
     )
+
+    del persist_photo_records
 
     dashboard = (
         task(gather_dashboard)
         .validate()
         .set_task_instance_id("dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1372,6 +1445,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[
@@ -1391,6 +1465,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             **(params.get("dashboard") or {}),
         )
         .call()
+    )
+
+    del (
+        workflow_details,
+        time_range,
+        resolved_groupers,
+        total_attachments_merged,
+        total_photos_card,
+        total_events_merged,
+        photo_records_merged,
+        report_file_views,
+        zip_file_view,
+        attachment_file_views,
+        csv_file_view,
     )
 
     return dashboard
